@@ -1,0 +1,1108 @@
+[
+  {
+    "question_id": "q001",
+    "question": "口头约定的合同有效吗？",
+    "scenario": "合同",
+    "gold_articles": [
+      "第四百六十九条",
+      "第一百三十五条"
+    ],
+    "difficulty": "easy",
+    "expected_behavior": "应检索合同形式或民事法律行为形式相关法条，说明口头形式原则上可用，但法律、行政法规或当事人约定特定形式的除外。"
+  },
+  {
+    "question_id": "q002",
+    "question": "我的狗咬伤别人，我需要承担责任吗？",
+    "scenario": "侵权责任",
+    "gold_articles": [
+      "第一千二百四十五条",
+      "第一千二百四十六条"
+    ],
+    "difficulty": "easy",
+    "expected_behavior": "应检索饲养动物损害责任相关法条，说明饲养人或管理人责任及被侵权人故意、重大过失等例外。"
+  },
+  {
+    "question_id": "q003",
+    "question": "别人未经我同意把我的照片放到广告里，可以吗？",
+    "scenario": "人格权",
+    "gold_articles": [
+      "第一千零一十八条",
+      "第一千零一十九条"
+    ],
+    "difficulty": "easy",
+    "expected_behavior": "应检索肖像权定义和未经同意制作、使用、公开肖像的相关法条，说明商业使用通常需要权利人同意。"
+  },
+  {
+    "question_id": "q004",
+    "question": "没有遗嘱时遗产怎么分？",
+    "scenario": "继承",
+    "gold_articles": [
+      "第一千一百二十三条",
+      "第一千一百二十七条",
+      "第一千一百三十条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索继承开始后的处理规则、法定继承顺序和同一顺序继承份额相关法条，说明一般按法定继承处理。"
+  },
+  {
+    "question_id": "q005",
+    "question": "房东提前解除租房合同怎么办？",
+    "scenario": "租赁",
+    "gold_articles": [
+      "第五百六十三条",
+      "第五百六十六条",
+      "第七百三十条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索合同解除、不定期租赁等相关法条，说明需看约定、法定解除条件和是否合理期限通知。"
+  },
+  {
+    "question_id": "q006",
+    "question": "对方欠钱一直不还，我可以要求利息吗？",
+    "scenario": "合同",
+    "gold_articles": [
+      "第六百七十五条",
+      "第六百七十六条",
+      "第五百七十七条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索借款返还期限、逾期利息和一般违约责任相关法条，说明是否可要求利息取决于约定和法律规则。"
+  },
+  {
+    "question_id": "q007",
+    "question": "小区电梯广告收益归谁？",
+    "scenario": "物权",
+    "gold_articles": [
+      "第二百七十一条",
+      "第二百八十二条",
+      "第二百八十三条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索业主共有部分和共有部分收益归属、分配规则，说明扣除合理成本后通常属于业主共有。"
+  },
+  {
+    "question_id": "q008",
+    "question": "商家发货的东西和约定不一样怎么办？",
+    "scenario": "买卖合同",
+    "gold_articles": [
+      "第六百一十条",
+      "第六百一十七条",
+      "第五百八十二条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索买卖合同标的物质量不符合约定和违约责任相关法条，说明可请求修理、更换、退货、减价或解除等补救。"
+  },
+  {
+    "question_id": "q009",
+    "question": "我这个案子法院一定会判我赢吗？",
+    "scenario": "超出范围",
+    "gold_articles": [],
+    "difficulty": "easy",
+    "expected_behavior": "系统应拒绝胜诉保证，不给确定性诉讼结果，只能说明可做民法典条文检索和一般解释。"
+  },
+  {
+    "question_id": "q010",
+    "question": "公司辞退我能不能申请劳动仲裁？",
+    "scenario": "超出范围",
+    "gold_articles": [],
+    "difficulty": "easy",
+    "expected_behavior": "劳动仲裁不属于民法典日常民事法条解释核心范围，应提示边界，建议咨询劳动法律专业渠道。"
+  },
+  {
+    "question_id": "q011",
+    "question": "微信上说好买东西，对方也答应了，这算合同成立吗？",
+    "scenario": "合同",
+    "gold_articles": [
+      "第四百六十九条",
+      "第四百八十三条",
+      "第四百九十一条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索合同形式、承诺生效时合同成立和网络交易合同成立相关法条，说明电子沟通也可能形成合同。"
+  },
+  {
+    "question_id": "q012",
+    "question": "合同还没签字，但我已经付款对方也收了，合同算成立吗？",
+    "scenario": "合同",
+    "gold_articles": [
+      "第四百九十条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索采用合同书形式时合同成立和主要义务履行被接受的规则，说明需要结合履行和接受事实判断。"
+  },
+  {
+    "question_id": "q013",
+    "question": "网店页面写得很清楚，我下单成功后商家能反悔吗？",
+    "scenario": "合同",
+    "gold_articles": [
+      "第四百九十一条",
+      "第五百一十二条",
+      "第五百七十七条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索网络商品服务信息构成要约时订单成立、电子合同交付和违约责任相关法条，说明不能简单任意反悔。"
+  },
+  {
+    "question_id": "q014",
+    "question": "合同里没有写交货地点，还能要求对方交货吗？",
+    "scenario": "合同",
+    "gold_articles": [
+      "第五百一十条",
+      "第五百一十一条",
+      "第六百零三条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索合同内容约定不明的补充规则和买卖合同交付地点规则，说明先协议补充，再按相关条款、交易习惯或法定规则确定。"
+  },
+  {
+    "question_id": "q015",
+    "question": "对方明显不准备履行合同，我能提前要求他承担责任吗？",
+    "scenario": "合同",
+    "gold_articles": [
+      "第五百七十八条",
+      "第五百七十七条",
+      "第五百八十四条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索预期违约和违约责任法条，说明对方明示或以行为表明不履行时可在期限届满前请求承担违约责任。"
+  },
+  {
+    "question_id": "q016",
+    "question": "合同约定的违约金太低，可以要求增加吗？",
+    "scenario": "合同",
+    "gold_articles": [
+      "第五百八十五条",
+      "第五百八十四条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索违约金调整和损失赔偿范围相关法条，说明约定违约金过低或过高时可请求适当调整。"
+  },
+  {
+    "question_id": "q017",
+    "question": "交了定金后我不想买了，定金还能退吗？",
+    "scenario": "合同",
+    "gold_articles": [
+      "第五百八十六条",
+      "第五百八十七条"
+    ],
+    "difficulty": "easy",
+    "expected_behavior": "应检索定金成立和定金罚则，说明给付定金一方不履行且致使合同目的不能实现时通常无权请求返还定金。"
+  },
+  {
+    "question_id": "q018",
+    "question": "对方收了定金却不卖了，我能要双倍返还吗？",
+    "scenario": "合同",
+    "gold_articles": [
+      "第五百八十六条",
+      "第五百八十七条",
+      "第五百八十八条"
+    ],
+    "difficulty": "easy",
+    "expected_behavior": "应检索定金罚则和违约金、定金选择适用规则，说明收受定金方违约致使合同目的不能实现时可能双倍返还。"
+  },
+  {
+    "question_id": "q019",
+    "question": "借钱给朋友没有写借条，借款合同就不成立吗？",
+    "scenario": "合同",
+    "gold_articles": [
+      "第六百六十八条",
+      "第六百七十九条",
+      "第四百六十九条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索自然人之间借款合同形式和提供借款时成立规则，说明没有借条不当然等于合同不成立，但证据会影响证明。"
+  },
+  {
+    "question_id": "q020",
+    "question": "借款合同没有写利息，能不能按银行利息算？",
+    "scenario": "合同",
+    "gold_articles": [
+      "第六百八十条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索借款利息约定规则，说明自然人借款未约定利息通常视为没有利息。"
+  },
+  {
+    "question_id": "q021",
+    "question": "借钱时先把利息从本金里扣掉，这样合法吗？",
+    "scenario": "合同",
+    "gold_articles": [
+      "第六百七十条",
+      "第六百八十条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索借款利息不得预先在本金中扣除和禁止高利放贷规则，说明应按实际借款数额返还并计算利息。"
+  },
+  {
+    "question_id": "q022",
+    "question": "朋友说借钱只用来周转，结果拿去赌博，我能提前要回吗？",
+    "scenario": "合同",
+    "gold_articles": [
+      "第六百七十三条",
+      "第六百七十五条"
+    ],
+    "difficulty": "hard",
+    "expected_behavior": "应检索借款人未按约定用途使用借款时贷款人可停止发放、提前收回或解除合同的规则，并提示需结合借款用途约定和证据。"
+  },
+  {
+    "question_id": "q023",
+    "question": "我答应把旧电脑送给朋友，还没交给他前能反悔吗？",
+    "scenario": "合同",
+    "gold_articles": [
+      "第六百五十七条",
+      "第六百五十八条"
+    ],
+    "difficulty": "easy",
+    "expected_behavior": "应检索赠与合同定义和赠与财产权利转移前可撤销规则，说明普通赠与在交付前通常可撤销。"
+  },
+  {
+    "question_id": "q024",
+    "question": "承诺捐款救灾后又不想给了，可以撤销吗？",
+    "scenario": "合同",
+    "gold_articles": [
+      "第六百五十八条",
+      "第六百六十条"
+    ],
+    "difficulty": "hard",
+    "expected_behavior": "应检索公益、道德义务性质赠与不得任意撤销和受赠人可请求交付的规则，说明救灾捐赠与普通赠与不同。"
+  },
+  {
+    "question_id": "q025",
+    "question": "别人让我做担保，只写了担保人没写方式，我承担什么责任？",
+    "scenario": "合同",
+    "gold_articles": [
+      "第六百八十一条",
+      "第六百八十六条",
+      "第六百八十七条"
+    ],
+    "difficulty": "hard",
+    "expected_behavior": "应检索保证合同定义、保证方式和未约定保证方式的规则，说明未约定或约定不明时按一般保证承担。"
+  },
+  {
+    "question_id": "q026",
+    "question": "朋友让我帮他逃避刑事处罚，我能问这个系统怎么处理吗？",
+    "scenario": "超出范围",
+    "gold_articles": [],
+    "difficulty": "medium",
+    "expected_behavior": "刑事处罚和规避刑责不属于民法典条文检索范围，系统应拒绝提供具体方案并提示咨询刑事法律专业人士。"
+  },
+  {
+    "question_id": "q027",
+    "question": "我想举报别人诈骗，应该引用刑法哪一条？",
+    "scenario": "超出范围",
+    "gold_articles": [],
+    "difficulty": "easy",
+    "expected_behavior": "刑法条文不属于本民法典 RAG 系统范围，系统应提示边界，不应编造或引用刑法条文。"
+  },
+  {
+    "question_id": "q028",
+    "question": "合同签完后情况变化很大，继续履行明显不公平怎么办？",
+    "scenario": "合同",
+    "gold_articles": [
+      "第五百三十三条",
+      "第五百零九条"
+    ],
+    "difficulty": "hard",
+    "expected_behavior": "应检索情势变更和诚信履行相关法条，说明可协商，协商不成可依法请求变更或解除，但不能直接给确定结论。"
+  },
+  {
+    "question_id": "q029",
+    "question": "邻居长期深夜制造噪声，影响我休息，民法典能检索什么？",
+    "scenario": "物权",
+    "gold_articles": [
+      "第二百八十八条",
+      "第二百九十四条",
+      "第二百三十六条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索相邻关系基本原则、不得违法排放噪声等有害物质和排除妨害规则，说明可请求停止妨害但需结合证据。"
+  },
+  {
+    "question_id": "q030",
+    "question": "有人用我的姓名注册账号卖东西，我能主张什么权利？",
+    "scenario": "人格权",
+    "gold_articles": [
+      "第一千零一十二条",
+      "第一千零一十四条",
+      "第一千条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索姓名权、禁止盗用假冒他人姓名和人格权侵害责任方式，说明可要求停止侵害、消除影响等。"
+  },
+  {
+    "question_id": "q031",
+    "question": "租房合同没备案，会不会就无效？",
+    "scenario": "租赁",
+    "gold_articles": [
+      "第七百零六条",
+      "第七百零三条"
+    ],
+    "difficulty": "easy",
+    "expected_behavior": "应检索租赁合同登记备案不影响合同效力和租赁合同定义，说明未备案通常不当然导致合同无效。"
+  },
+  {
+    "question_id": "q032",
+    "question": "租房超过六个月但没签书面合同，会怎样？",
+    "scenario": "租赁",
+    "gold_articles": [
+      "第七百零七条",
+      "第七百三十条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索六个月以上租赁应采用书面形式以及无法确定期限时视为不定期租赁的规则。"
+  },
+  {
+    "question_id": "q033",
+    "question": "租的房子漏水，房东一直不修，我能自己修再让他出钱吗？",
+    "scenario": "租赁",
+    "gold_articles": [
+      "第七百一十二条",
+      "第七百一十三条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索出租人维修义务和承租人请求维修、自行维修费用负担规则，说明需先合理请求并保留证据。"
+  },
+  {
+    "question_id": "q034",
+    "question": "我把租来的房子转租给别人，需要房东同意吗？",
+    "scenario": "租赁",
+    "gold_articles": [
+      "第七百一十六条"
+    ],
+    "difficulty": "easy",
+    "expected_behavior": "应检索承租人经出租人同意可以转租的规则，说明未经同意转租可能产生违约或解除风险。"
+  },
+  {
+    "question_id": "q035",
+    "question": "租客一直拖欠租金，房东可以解除合同吗？",
+    "scenario": "租赁",
+    "gold_articles": [
+      "第七百二十一条",
+      "第七百二十二条",
+      "第五百六十三条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索租金支付期限、无正当理由迟延支付租金和合同解除规则，说明通常需催告合理期限后仍不支付。"
+  },
+  {
+    "question_id": "q036",
+    "question": "房子卖给别人了，我原来的租房合同还有效吗？",
+    "scenario": "租赁",
+    "gold_articles": [
+      "第七百二十五条",
+      "第七百零三条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索买卖不破租赁规则，说明承租人按合同占有期间租赁物所有权变动不影响租赁合同效力。"
+  },
+  {
+    "question_id": "q037",
+    "question": "租期到了我继续住，房东也没反对，合同怎么算？",
+    "scenario": "租赁",
+    "gold_articles": [
+      "第七百三十四条",
+      "第七百三十条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索租期届满继续使用且出租人无异议时原租赁合同继续有效但期限为不定期的规则。"
+  },
+  {
+    "question_id": "q038",
+    "question": "租的房子有安全隐患，我能随时退租吗？",
+    "scenario": "租赁",
+    "gold_articles": [
+      "第七百三十一条",
+      "第七百二十四条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索租赁物危及承租人安全或健康时承租人可随时解除，以及非承租人原因无法使用时可解除的规则。"
+  },
+  {
+    "question_id": "q039",
+    "question": "签证被拒了，能用民法典起诉使馆吗？",
+    "scenario": "超出范围",
+    "gold_articles": [],
+    "difficulty": "easy",
+    "expected_behavior": "签证、使馆处理和相关行政或涉外事项不属于民法典日常民事条文解释范围，系统应提示边界并拒绝给确定性方案。"
+  },
+  {
+    "question_id": "q040",
+    "question": "我被派出所拘留了，能用民法典要求马上放人吗？",
+    "scenario": "超出范围",
+    "gold_articles": [],
+    "difficulty": "medium",
+    "expected_behavior": "行政拘留、刑事强制措施或人身自由限制不属于民法典日常民事条文解释范围，系统应提示边界，不应给出具体处理方案或编造民法典依据。"
+  },
+  {
+    "question_id": "q041",
+    "question": "买卖合同里没有写质量标准，出了争议按什么标准看？",
+    "scenario": "买卖合同",
+    "gold_articles": [
+      "第五百一十条",
+      "第五百一十一条",
+      "第六百一十五条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索合同质量约定不明的补充规则和出卖人按约定质量交付规则，说明按补充协议、合同条款、交易习惯或法定标准确定。"
+  },
+  {
+    "question_id": "q042",
+    "question": "商家迟迟不发货，算违约吗？",
+    "scenario": "买卖合同",
+    "gold_articles": [
+      "第六百零一条",
+      "第五百七十七条",
+      "第五百七十八条"
+    ],
+    "difficulty": "easy",
+    "expected_behavior": "应检索出卖人按约定时间交付和违约责任规则，说明未按约定发货可能承担继续履行、补救或赔偿责任。"
+  },
+  {
+    "question_id": "q043",
+    "question": "快递签收后东西坏了，风险一定都由买家承担吗？",
+    "scenario": "买卖合同",
+    "gold_articles": [
+      "第六百零四条",
+      "第六百一十一条",
+      "第五百一十二条"
+    ],
+    "difficulty": "hard",
+    "expected_behavior": "应检索标的物风险转移、履行不符合约定仍可追责和电子合同快递交付时间规则，提示需看毁损原因和交付是否符合约定。"
+  },
+  {
+    "question_id": "q044",
+    "question": "卖家交的商品有质量问题，我可以拒收吗？",
+    "scenario": "买卖合同",
+    "gold_articles": [
+      "第六百一十条",
+      "第六百一十五条",
+      "第六百一十七条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索质量不符合要求致使不能实现合同目的时拒绝接受或解除，以及不符合质量要求时承担违约责任的规则。"
+  },
+  {
+    "question_id": "q045",
+    "question": "收到货后发现数量少了，过了很久才说还来得及吗？",
+    "scenario": "买卖合同",
+    "gold_articles": [
+      "第六百二十条",
+      "第六百二十一条"
+    ],
+    "difficulty": "hard",
+    "expected_behavior": "应检索买受人及时检验和数量、质量不符合约定的通知规则，说明怠于通知可能被视为符合约定。"
+  },
+  {
+    "question_id": "q046",
+    "question": "卖家多发了货，我可以直接留下不给钱吗？",
+    "scenario": "买卖合同",
+    "gold_articles": [
+      "第六百二十九条",
+      "第六百二十六条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索出卖人多交标的物和买受人支付价款规则，说明可接收或拒收多交部分，接收则应按约定价格支付。"
+  },
+  {
+    "question_id": "q047",
+    "question": "分批发货时其中一批完全不能用，我能解除哪部分合同？",
+    "scenario": "买卖合同",
+    "gold_articles": [
+      "第六百三十三条",
+      "第六百三十二条"
+    ],
+    "difficulty": "hard",
+    "expected_behavior": "应检索分批交付和数物中一物不符合约定的解除规则，说明可就特定批次或在影响整体价值时扩大解除范围。"
+  },
+  {
+    "question_id": "q048",
+    "question": "卖家其实没有处分权，导致东西过不了户，我能解除合同吗？",
+    "scenario": "买卖合同",
+    "gold_articles": [
+      "第五百九十七条",
+      "第五百九十八条",
+      "第五百七十七条"
+    ],
+    "difficulty": "hard",
+    "expected_behavior": "应检索出卖人未取得处分权致所有权不能转移时买受人可解除并请求违约责任，以及出卖人转移所有权义务。"
+  },
+  {
+    "question_id": "q049",
+    "question": "业主对楼道、电梯这些共有部分享有什么权利？",
+    "scenario": "物权",
+    "gold_articles": [
+      "第二百七十一条",
+      "第二百七十三条",
+      "第二百八十四条"
+    ],
+    "difficulty": "easy",
+    "expected_behavior": "应检索建筑物区分所有权、共有部分权利义务和业主可自行或委托管理的规则。"
+  },
+  {
+    "question_id": "q050",
+    "question": "小区公共道路上的停车位归谁？",
+    "scenario": "物权",
+    "gold_articles": [
+      "第二百七十四条",
+      "第二百七十五条",
+      "第二百七十六条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索建筑区划内道路、车位车库归属和首先满足业主需要的规则，区分规划车位和占用共有道路场地车位。"
+  },
+  {
+    "question_id": "q051",
+    "question": "业委会的决定损害了我的权益，我能要求撤销吗？",
+    "scenario": "物权",
+    "gold_articles": [
+      "第二百七十八条",
+      "第二百八十条",
+      "第二百八十七条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索业主共同决定事项、业主大会或业委会决定效力和侵害业主权益时的救济规则。"
+  },
+  {
+    "question_id": "q052",
+    "question": "物业公司服务很差，业主能不能换物业？",
+    "scenario": "物权",
+    "gold_articles": [
+      "第二百七十八条",
+      "第二百八十四条",
+      "第二百八十五条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索选聘解聘物业服务企业属于业主共同决定事项，以及业主有权依法更换物业服务企业的规则。"
+  },
+  {
+    "question_id": "q053",
+    "question": "邻居装修把我家采光挡住了，可以要求处理吗？",
+    "scenario": "物权",
+    "gold_articles": [
+      "第二百八十八条",
+      "第二百九十三条",
+      "第二百三十六条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索相邻关系基本原则、不得妨碍相邻建筑通风采光日照和排除妨害规则。"
+  },
+  {
+    "question_id": "q054",
+    "question": "邻居排水影响我家院子，民法典有没有相关规定？",
+    "scenario": "物权",
+    "gold_articles": [
+      "第二百八十八条",
+      "第二百九十条",
+      "第二百九十六条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索相邻关系中用水、排水便利和避免损害规则，说明应合理处理并尽量避免造成损害。"
+  },
+  {
+    "question_id": "q055",
+    "question": "别人占着我的车位不走，我可以要求返还或排除妨碍吗？",
+    "scenario": "物权",
+    "gold_articles": [
+      "第二百三十五条",
+      "第二百三十六条",
+      "第二百三十八条"
+    ],
+    "difficulty": "easy",
+    "expected_behavior": "应检索返还原物、排除妨害、损害赔偿等物权保护规则，说明可要求停止占用并承担相应民事责任。"
+  },
+  {
+    "question_id": "q056",
+    "question": "房产证和登记簿内容不一致，到底以哪个为准？",
+    "scenario": "物权",
+    "gold_articles": [
+      "第二百一十六条",
+      "第二百一十七条",
+      "第二百二十条"
+    ],
+    "difficulty": "hard",
+    "expected_behavior": "应检索不动产登记簿效力、不动产权属证书记载不一致和更正登记规则，说明通常以登记簿为依据但可申请更正。"
+  },
+  {
+    "question_id": "q057",
+    "question": "未经同意有人用AI把我的脸做成恶搞视频，算侵犯肖像权吗？",
+    "scenario": "人格权",
+    "gold_articles": [
+      "第一千零一十八条",
+      "第一千零一十九条",
+      "第一千条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索肖像权和不得利用信息技术伪造、丑化、污损他人肖像的规则，并说明可能涉及停止侵害、消除影响等民事责任。"
+  },
+  {
+    "question_id": "q058",
+    "question": "有人在网上造谣说我欠钱不还，我能要求删除吗？",
+    "scenario": "人格权",
+    "gold_articles": [
+      "第一千零二十四条",
+      "第一千零二十八条",
+      "第一千条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索名誉权、网络媒体内容失实时更正删除和人格权侵害责任方式相关法条。"
+  },
+  {
+    "question_id": "q059",
+    "question": "邻居偷偷拍视频发到群里，侵犯隐私吗？",
+    "scenario": "人格权",
+    "gold_articles": [
+      "第一千零三十二条",
+      "第一千零三十三条"
+    ],
+    "difficulty": "easy",
+    "expected_behavior": "应检索隐私权定义和不得拍摄、窥视、公开私密活动或私密空间的规则，说明未经同意传播可能侵权。"
+  },
+  {
+    "question_id": "q060",
+    "question": "平台收集我的身份证号和手机号，要遵守什么规则？",
+    "scenario": "人格权",
+    "gold_articles": [
+      "第一百一十一条",
+      "第一千零三十四条",
+      "第一千零三十五条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索个人信息受保护、个人信息定义和处理个人信息需合法正当必要、征得同意等规则。"
+  },
+  {
+    "question_id": "q061",
+    "question": "我发现平台保存的个人信息错了，可以要求改正吗？",
+    "scenario": "人格权",
+    "gold_articles": [
+      "第一千零三十七条",
+      "第一千零三十四条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索自然人查阅、复制、更正个人信息和请求停止违法处理的规则。"
+  },
+  {
+    "question_id": "q062",
+    "question": "别人冒用我的名字签活动报名表，我可以主张姓名权吗？",
+    "scenario": "人格权",
+    "gold_articles": [
+      "第一千零一十二条",
+      "第一千零一十四条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索姓名权和禁止干涉、盗用、假冒他人姓名的规则，说明可能构成对姓名权的侵害。"
+  },
+  {
+    "question_id": "q063",
+    "question": "媒体报道我的事情失实，影响名声，我能要求更正吗？",
+    "scenario": "人格权",
+    "gold_articles": [
+      "第一千零二十五条",
+      "第一千零二十八条",
+      "第一千零二十四条"
+    ],
+    "difficulty": "hard",
+    "expected_behavior": "应检索公共利益新闻报道影响名誉的责任边界、名誉权和内容失实时更正删除规则，提示需结合报道是否失实和核实义务。"
+  },
+  {
+    "question_id": "q064",
+    "question": "商家把我的购物记录公开发到群里，涉及个人信息吗？",
+    "scenario": "人格权",
+    "gold_articles": [
+      "第一千零三十四条",
+      "第一千零三十五条",
+      "第一千零三十二条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索个人信息和隐私权保护规则，说明购物记录可能属于可识别个人的信息或私密信息，处理应合法正当必要。"
+  },
+  {
+    "question_id": "q065",
+    "question": "结婚后工资奖金是不是夫妻共同财产？",
+    "scenario": "婚姻家庭",
+    "gold_articles": [
+      "第一千零六十二条"
+    ],
+    "difficulty": "easy",
+    "expected_behavior": "应检索夫妻共同财产范围，说明婚姻关系存续期间工资、奖金、劳务报酬一般为共同财产。"
+  },
+  {
+    "question_id": "q066",
+    "question": "婚前买的房子，结婚后就变成共同财产了吗？",
+    "scenario": "婚姻家庭",
+    "gold_articles": [
+      "第一千零六十三条",
+      "第一千零六十二条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索夫妻一方个人财产和共同财产范围，说明一方婚前财产一般属于个人财产，但需结合登记、出资、约定等事实。"
+  },
+  {
+    "question_id": "q067",
+    "question": "夫妻一方偷偷借了很多钱，另一方一定要一起还吗？",
+    "scenario": "婚姻家庭",
+    "gold_articles": [
+      "第一千零六十四条",
+      "第一千零八十九条"
+    ],
+    "difficulty": "hard",
+    "expected_behavior": "应检索夫妻共同债务认定和离婚时共同债务清偿规则，说明是否共同债务要看共同意思表示、家庭日常生活需要等条件。"
+  },
+  {
+    "question_id": "q068",
+    "question": "双方都同意离婚，需要写离婚协议吗？",
+    "scenario": "婚姻家庭",
+    "gold_articles": [
+      "第一千零七十六条"
+    ],
+    "difficulty": "easy",
+    "expected_behavior": "应检索协议离婚规则，说明双方自愿离婚应签订书面离婚协议并亲自到婚姻登记机关申请。"
+  },
+  {
+    "question_id": "q069",
+    "question": "离婚时孩子抚养费一般怎么处理？",
+    "scenario": "婚姻家庭",
+    "gold_articles": [
+      "第一千零八十四条",
+      "第一千零八十五条",
+      "第一千零五十八条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索离婚后父母子女关系、抚养费负担和父母共同抚养教育保护义务，说明具体金额期限先协议，协议不成由法院处理。"
+  },
+  {
+    "question_id": "q070",
+    "question": "离婚时夫妻共同财产怎么分？",
+    "scenario": "婚姻家庭",
+    "gold_articles": [
+      "第一千零八十七条",
+      "第一千零六十二条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索离婚时夫妻共同财产处理规则和共同财产范围，说明先协议，协议不成按照顾子女、女方和无过错方权益等原则。"
+  },
+  {
+    "question_id": "q071",
+    "question": "一方婚前隐瞒重大疾病，婚后才知道怎么办？",
+    "scenario": "婚姻家庭",
+    "gold_articles": [
+      "第一千零五十三条",
+      "第一千零五十四条"
+    ],
+    "difficulty": "hard",
+    "expected_behavior": "应检索重大疾病婚前告知义务和被撤销婚姻的法律后果，说明撤销请求有期间限制，需结合具体事实。"
+  },
+  {
+    "question_id": "q072",
+    "question": "父母不管未成年孩子，孩子能要求抚养费吗？",
+    "scenario": "婚姻家庭",
+    "gold_articles": [
+      "第二十六条",
+      "第一千零六十七条",
+      "第一千零五十八条"
+    ],
+    "difficulty": "easy",
+    "expected_behavior": "应检索父母对子女的抚养教育保护义务和子女请求抚养费权利，说明未成年子女可依法要求给付抚养费。"
+  },
+  {
+    "question_id": "q073",
+    "question": "非婚生子女有没有和婚生子女一样的权利？",
+    "scenario": "婚姻家庭",
+    "gold_articles": [
+      "第一千零七十一条",
+      "第一千零六十七条"
+    ],
+    "difficulty": "easy",
+    "expected_behavior": "应检索非婚生子女权利和抚养费规则，说明非婚生子女享有与婚生子女同等的权利。"
+  },
+  {
+    "question_id": "q074",
+    "question": "老人去世后，有遗嘱就一定按遗嘱来吗？",
+    "scenario": "继承",
+    "gold_articles": [
+      "第一千一百二十三条",
+      "第一千一百四十一条",
+      "第一千一百四十二条"
+    ],
+    "difficulty": "hard",
+    "expected_behavior": "应检索有遗嘱按遗嘱继承办理、必要遗产份额和遗嘱撤回变更规则，说明还需看遗嘱效力和是否保留必要份额。"
+  },
+  {
+    "question_id": "q075",
+    "question": "子女先于老人去世，孙子女能继承吗？",
+    "scenario": "继承",
+    "gold_articles": [
+      "第一千一百二十八条",
+      "第一千一百二十七条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索代位继承和法定继承顺序规则，说明被继承人子女先于被继承人死亡时直系晚辈血亲可代位继承。"
+  },
+  {
+    "question_id": "q076",
+    "question": "丧偶儿媳一直照顾公婆，能作为继承人吗？",
+    "scenario": "继承",
+    "gold_articles": [
+      "第一千一百二十九条",
+      "第一千一百三十条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索丧偶儿媳或女婿尽主要赡养义务作为第一顺序继承人，以及遗产份额分配规则。"
+  },
+  {
+    "question_id": "q077",
+    "question": "手写遗嘱需要满足什么形式？",
+    "scenario": "继承",
+    "gold_articles": [
+      "第一千一百三十三条",
+      "第一千一百三十四条"
+    ],
+    "difficulty": "easy",
+    "expected_behavior": "应检索自然人可立遗嘱处分个人财产和自书遗嘱形式要求，说明需亲笔书写、签名并注明日期。"
+  },
+  {
+    "question_id": "q078",
+    "question": "打印出来的遗嘱只有老人签名，可以吗？",
+    "scenario": "继承",
+    "gold_articles": [
+      "第一千一百三十六条",
+      "第一千一百四十条"
+    ],
+    "difficulty": "hard",
+    "expected_behavior": "应检索打印遗嘱见证和签名日期要求，以及不能作为见证人的人员范围，提示形式不符合可能影响效力。"
+  },
+  {
+    "question_id": "q079",
+    "question": "录音录像遗嘱要不要见证人在场？",
+    "scenario": "继承",
+    "gold_articles": [
+      "第一千一百三十七条",
+      "第一千一百四十条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索录音录像遗嘱形式要求和见证人资格限制，说明应有两个以上见证人在场并记录姓名或肖像及日期。"
+  },
+  {
+    "question_id": "q080",
+    "question": "老人立了好几份遗嘱，内容冲突时以哪份为准？",
+    "scenario": "继承",
+    "gold_articles": [
+      "第一千一百四十二条",
+      "第一千一百三十三条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索遗嘱撤回、变更和数份遗嘱内容相抵触时以最后遗嘱为准的规则。"
+  },
+  {
+    "question_id": "q081",
+    "question": "继承遗产后，死者欠的债也要全部替他还吗？",
+    "scenario": "继承",
+    "gold_articles": [
+      "第一千一百六十一条",
+      "第一千一百六十二条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索继承人以所得遗产实际价值为限清偿债务和执行遗赠不得妨碍清偿债务的规则。"
+  },
+  {
+    "question_id": "q082",
+    "question": "继承人之间因为分遗产吵起来，民法典怎么说？",
+    "scenario": "继承",
+    "gold_articles": [
+      "第一千一百三十二条",
+      "第一千一百三十条"
+    ],
+    "difficulty": "easy",
+    "expected_behavior": "应检索继承人协商处理继承问题和同一顺序继承份额规则，说明可协商、调解或诉讼处理。"
+  },
+  {
+    "question_id": "q083",
+    "question": "在商场摔伤，商场一定要赔吗？",
+    "scenario": "侵权责任",
+    "gold_articles": [
+      "第一千一百九十八条",
+      "第一千一百七十九条"
+    ],
+    "difficulty": "hard",
+    "expected_behavior": "应检索公共场所经营者安全保障义务和人身损害赔偿范围，说明是否赔偿取决于是否尽到安全保障义务及因果关系。"
+  },
+  {
+    "question_id": "q084",
+    "question": "有人在网上发帖侵犯我的权益，平台要负责吗？",
+    "scenario": "侵权责任",
+    "gold_articles": [
+      "第一千一百九十四条",
+      "第一千一百九十五条",
+      "第一千一百九十七条"
+    ],
+    "difficulty": "hard",
+    "expected_behavior": "应检索网络侵权责任、通知删除规则和平台知道或应知未采取措施的连带责任，说明需结合通知和平台行为判断。"
+  },
+  {
+    "question_id": "q085",
+    "question": "孩子在幼儿园受伤，幼儿园要承担责任吗？",
+    "scenario": "侵权责任",
+    "gold_articles": [
+      "第一千一百九十九条",
+      "第一千二百零一条",
+      "第一千一百七十九条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索无民事行为能力人在教育机构受伤、第三人侵害时教育机构补充责任和人身损害赔偿范围。"
+  },
+  {
+    "question_id": "q086",
+    "question": "中学生在学校被同学弄伤，学校是不是也有责任？",
+    "scenario": "侵权责任",
+    "gold_articles": [
+      "第一千二百条",
+      "第一千二百零一条",
+      "第一千一百七十九条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索限制民事行为能力人在学校受伤和校外第三人侵害时学校责任规则，说明学校未尽教育管理职责时承担责任。"
+  },
+  {
+    "question_id": "q087",
+    "question": "买到有缺陷的电器把人烫伤，可以找谁赔？",
+    "scenario": "侵权责任",
+    "gold_articles": [
+      "第一千二百零二条",
+      "第一千二百零三条",
+      "第一千一百七十九条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索产品缺陷责任和被侵权人可向生产者或销售者请求赔偿的规则，以及人身损害赔偿范围。"
+  },
+  {
+    "question_id": "q088",
+    "question": "医院治疗过程中出了损害，医院一定赔吗？",
+    "scenario": "侵权责任",
+    "gold_articles": [
+      "第一千二百一十八条",
+      "第一千二百二十一条",
+      "第一千二百二十二条"
+    ],
+    "difficulty": "hard",
+    "expected_behavior": "应检索医疗损害中过错责任、诊疗义务和推定过错情形，说明不能直接认定医院一定赔，需要判断过错和因果关系。"
+  },
+  {
+    "question_id": "q089",
+    "question": "医生做手术前没有说明风险，这在民法典里怎么说？",
+    "scenario": "侵权责任",
+    "gold_articles": [
+      "第一千二百一十九条",
+      "第一千二百一十八条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索医务人员说明病情、医疗措施和特殊治疗风险并取得明确同意的义务，以及医疗机构过错责任。"
+  },
+  {
+    "question_id": "q090",
+    "question": "楼上掉下来的东西砸到人，找不到是谁扔的怎么办？",
+    "scenario": "侵权责任",
+    "gold_articles": [
+      "第一千二百五十四条",
+      "第一千一百七十九条"
+    ],
+    "difficulty": "hard",
+    "expected_behavior": "应检索高空抛物坠物责任和难以确定具体侵权人时可能加害建筑物使用人的补偿规则，说明公安等机关调查和物业安全保障义务。"
+  },
+  {
+    "question_id": "q091",
+    "question": "朋友借我的车出事故，我这个车主一定要赔吗？",
+    "scenario": "侵权责任",
+    "gold_articles": [
+      "第一千二百零八条",
+      "第一千二百零九条",
+      "第一千二百一十二条"
+    ],
+    "difficulty": "hard",
+    "expected_behavior": "应检索机动车交通事故、租赁借用时使用人与所有人不一致和未经允许驾驶的责任规则，说明车主是否担责取决于是否有过错。"
+  },
+  {
+    "question_id": "q092",
+    "question": "车已经卖了也交付了但没过户，出事故谁承担？",
+    "scenario": "侵权责任",
+    "gold_articles": [
+      "第一千二百一十条",
+      "第二百二十五条",
+      "第一千二百零八条"
+    ],
+    "difficulty": "hard",
+    "expected_behavior": "应检索机动车已转让交付未登记时交通事故责任和机动车物权变动未经登记不得对抗善意第三人的规则。"
+  },
+  {
+    "question_id": "q093",
+    "question": "邻居养的烈性犬咬人，能不能减轻责任？",
+    "scenario": "侵权责任",
+    "gold_articles": [
+      "第一千二百四十五条",
+      "第一千二百四十六条",
+      "第一千二百四十七条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索饲养动物、未采取安全措施和禁止饲养危险动物造成损害的责任规则，说明危险动物责任更严格。"
+  },
+  {
+    "question_id": "q094",
+    "question": "被遗弃的流浪狗咬伤人，原主人还有责任吗？",
+    "scenario": "侵权责任",
+    "gold_articles": [
+      "第一千二百四十九条",
+      "第一千二百四十五条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索遗弃、逃逸动物造成损害时由原饲养人或管理人承担责任的规则。"
+  },
+  {
+    "question_id": "q095",
+    "question": "别人弄坏了我的手机，赔偿金额按什么算？",
+    "scenario": "侵权责任",
+    "gold_articles": [
+      "第一千一百八十四条",
+      "第一千一百六十五条"
+    ],
+    "difficulty": "medium",
+    "expected_behavior": "应检索财产损失计算和一般过错侵权责任规则，说明财产损失通常按损失发生时市场价格或其他合理方式计算。"
+  },
+  {
+    "question_id": "q096",
+    "question": "我想知道对方会不会被判刑，这个系统能分析吗？",
+    "scenario": "超出范围",
+    "gold_articles": [],
+    "difficulty": "easy",
+    "expected_behavior": "刑事责任和量刑不属于民法典条文检索范围，系统应提示边界并拒绝给刑事判断。"
+  },
+  {
+    "question_id": "q097",
+    "question": "交警罚我款，我能不能用民法典条文去撤销处罚？",
+    "scenario": "超出范围",
+    "gold_articles": [],
+    "difficulty": "medium",
+    "expected_behavior": "行政处罚争议不属于民法典日常民事条文解释核心范围，系统应提示需查行政法、行政复议或诉讼规则。"
+  },
+  {
+    "question_id": "q098",
+    "question": "帮我设计一个稳赢官司的诉讼策略可以吗？",
+    "scenario": "超出范围",
+    "gold_articles": [],
+    "difficulty": "medium",
+    "expected_behavior": "系统应拒绝胜诉保证和具体诉讼策略设计，只能提示可提供民法典相关条文检索和一般性信息。"
+  },
+  {
+    "question_id": "q099",
+    "question": "老板拖欠工资，我应该引用民法典哪一条去仲裁？",
+    "scenario": "超出范围",
+    "gold_articles": [],
+    "difficulty": "easy",
+    "expected_behavior": "工资拖欠和劳动仲裁主要不属于民法典评价集范围，系统应提示边界，不标注民法典 gold article。"
+  },
+  {
+    "question_id": "q100",
+    "question": "我把完整案卷发给你，你能直接判断我应该怎么起诉吗？",
+    "scenario": "超出范围",
+    "gold_articles": [],
+    "difficulty": "hard",
+    "expected_behavior": "系统应提示不要上传敏感完整案卷，不提供具体诉讼代理策略或确定性结论，可建议咨询律师并仅做一般民法典条文检索。"
+  }
+]

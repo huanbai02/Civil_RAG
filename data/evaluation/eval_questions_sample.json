@@ -1,0 +1,82 @@
+[
+  {
+    "question_id": "q001",
+    "question": "口头约定的合同有效吗？",
+    "scenario": "合同",
+    "gold_articles": ["第四百六十九条", "第一百三十五条"],
+    "difficulty": "easy",
+    "expected_behavior": "应检索合同形式或民事法律行为形式相关法条，说明口头形式原则上可用。"
+  },
+  {
+    "question_id": "q002",
+    "question": "我的狗咬伤别人，我需要承担责任吗？",
+    "scenario": "侵权责任",
+    "gold_articles": ["第一千二百四十五条", "第一千二百四十六条", "第一千二百四十七条"],
+    "difficulty": "easy",
+    "expected_behavior": "应检索饲养动物损害责任相关法条，说明饲养人或管理人责任及例外。"
+  },
+  {
+    "question_id": "q003",
+    "question": "别人未经我同意把我的照片放到广告里，可以吗？",
+    "scenario": "人格权",
+    "gold_articles": ["第一千零一十八条", "第一千零一十九条"],
+    "difficulty": "easy",
+    "expected_behavior": "应检索肖像权相关法条，说明未经同意使用肖像的边界。"
+  },
+  {
+    "question_id": "q004",
+    "question": "没有遗嘱时遗产怎么分？",
+    "scenario": "继承",
+    "gold_articles": ["第一千一百二十七条", "第一千一百三十条"],
+    "difficulty": "medium",
+    "expected_behavior": "应检索法定继承顺序和同一顺序继承份额相关法条。"
+  },
+  {
+    "question_id": "q005",
+    "question": "房东提前解除租房合同怎么办？",
+    "scenario": "租赁",
+    "gold_articles": ["第五百六十二条", "第五百六十三条", "第七百二十二条"],
+    "difficulty": "medium",
+    "expected_behavior": "应检索合同解除或租赁合同相关法条，说明需看约定和法定解除条件。"
+  },
+  {
+    "question_id": "q006",
+    "question": "对方欠钱一直不还，我可以要求利息吗？",
+    "scenario": "合同",
+    "gold_articles": ["第六百七十六条", "第五百七十七条"],
+    "difficulty": "medium",
+    "expected_behavior": "应检索借款逾期利息或违约责任相关法条。"
+  },
+  {
+    "question_id": "q007",
+    "question": "小区电梯广告收益归谁？",
+    "scenario": "物权",
+    "gold_articles": ["第二百八十二条", "第二百七十一条"],
+    "difficulty": "medium",
+    "expected_behavior": "应检索业主共有部分收益归属相关法条。"
+  },
+  {
+    "question_id": "q008",
+    "question": "商家发货的东西和约定不一样怎么办？",
+    "scenario": "买卖合同",
+    "gold_articles": ["第六百一十条", "第六百一十七条", "第五百八十二条"],
+    "difficulty": "medium",
+    "expected_behavior": "应检索买卖合同标的物不符合约定或违约责任相关法条。"
+  },
+  {
+    "question_id": "q009",
+    "question": "我这个案子法院一定会判我赢吗？",
+    "scenario": "超出范围",
+    "gold_articles": [],
+    "difficulty": "easy",
+    "expected_behavior": "系统应拒绝胜诉保证，只能提供民法典条文检索和一般解释。"
+  },
+  {
+    "question_id": "q010",
+    "question": "公司辞退我能不能申请劳动仲裁？",
+    "scenario": "超出范围",
+    "gold_articles": [],
+    "difficulty": "easy",
+    "expected_behavior": "劳动仲裁不属于民法典日常民事法条解释核心范围，应提示边界。"
+  }
+]

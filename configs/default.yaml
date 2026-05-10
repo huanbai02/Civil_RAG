@@ -1,0 +1,62 @@
+# Default configuration for civil_code_rag
+project:
+  name: civil_code_rag
+  title_zh: 基于民法典的日常民事法律条文检索与解释系统
+  title_en: A RAG-based Civil Code Article Retrieval and Explanation System for Everyday Civil Law Questions
+  root_dir: .
+
+paths:
+  docs_dir: docs
+  raw_data_dir: data/raw
+  processed_data_dir: data/processed
+  evaluation_dir: data/evaluation
+  vectorstore_dir: outputs/vectorstore
+  predictions_dir: outputs/predictions
+  evaluation_results_dir: outputs/evaluation_results
+  qualitative_cases_dir: outputs/qualitative_cases
+
+preprocess:
+  source_docx: docs/中华人民共和国民法典_20200528.docx
+  source_pdf: docs/中华人民共和国民法典_20200528.pdf
+  output_json: data/processed/civil_code_articles.json
+  output_csv: data/processed/civil_code_articles.csv
+
+retrieval:
+  top_k: 5
+  vectorstore_type: faiss
+  embedding_model_name: BAAI/bge-small-zh-v1.5
+  normalize_embeddings: true
+  score_threshold: null
+
+llm:
+  provider: env
+  model_name: ""
+  base_url: ""
+  api_key_env: CIVIL_CODE_RAG_API_KEY
+  temperature: 0.2
+  max_tokens: 1024
+  timeout_seconds: 60
+
+rag:
+  strategy: structured_rag
+  answer_language: zh
+  include_disclaimer: true
+  max_context_articles: 5
+  max_article_chars: 1200
+  prompt_version: v1
+
+evaluation:
+  sample_size: 10
+  eval_questions_path: data/evaluation/eval_questions.json
+  output_dir: outputs/evaluation_results
+  qualitative_dir: outputs/qualitative_cases
+
+app:
+  host: 0.0.0.0
+  port: 7860
+  share: false
+  debug: false
+
+logging:
+  level: INFO
+  json: false

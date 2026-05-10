@@ -1,0 +1,17 @@
+# Laboratory demo overrides for civil_code_rag
+retrieval:
+  top_k: 5
+  embedding_model_name: BAAI/bge-base-zh-v1.5
+
+llm:
+  temperature: 0.2
+  max_tokens: 1024
+
+app:
+  host: 0.0.0.0
+  port: 7860
+  share: false
+  debug: false
+
+logging:
+  level: INFO

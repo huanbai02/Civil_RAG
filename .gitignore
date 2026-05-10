@@ -1,0 +1,64 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Python cache and build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Virtual environments and Conda env folders
+.venv/
+venv/
+env/
+ENV/
+.conda/
+
+# Jupyter and notebook checkpoints
+.ipynb_checkpoints/
+
+# Model, embedding, and HuggingFace caches
+.cache/
+.cache_huggingface/
+huggingface_cache/
+models/
+model_weights/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.gguf
+
+# Generated data and outputs
+outputs/
+data/raw/
+data/processed/
+data/evaluation/*.csv
+data/evaluation/*_results.json
+
+# Keep source documents and design docs tracked, but ignore Windows alternate data streams
+*:Zone.Identifier
+
+# Logs and temporary files
+logs/
+*.log
+*.tmp
+*.temp
+.DS_Store
+Thumbs.db
+
+# IDE/editor settings
+.vscode/
+.idea/

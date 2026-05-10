@@ -1,0 +1,19 @@
+# Core runtime and utility dependencies for civil_code_rag
+pydantic>=2.7,<3
+PyYAML>=6.0,<7
+python-dotenv>=1.0,<2
+pandas>=2.2,<3
+numpy>=1.26,<3
+requests>=2.31,<3
+streamlit>=1.36,<2
+faiss-cpu>=1.8,<2
+sentence-transformers>=3.0,<4
+transformers>=4.43,<5
+accelerate>=0.33,<1
+huggingface-hub>=0.24,<1
+pymupdf>=1.24,<2
+python-docx>=1.1,<2
+openpyxl>=3.1,<4
+rich>=13.7,<14
+tqdm>=4.66,<5
+pytest>=8.2,<9
