@@ -28,12 +28,12 @@ def load_json(path: Path) -> Any:
 def validate_eval_set(eval_path: Path, articles_path: Path, expected_count: int = 100) -> tuple[list[str], dict[str, Any]]:
     """根据已解析法条校验 evaluation set。
 
-    Args:
+    参数：
         eval_path: evaluation question JSON 文件路径。
         articles_path: 已解析民法典法条 JSON 文件路径。
         expected_count: 期望的评估样本数量。
 
-    Returns:
+    返回：
         ``(errors, summary)`` 元组。``errors`` 为空表示校验通过；``summary``
         包含场景分布、难度分布和聚合计数。
     """
@@ -132,7 +132,7 @@ def write_summary(summary_path: Path, errors: list[str], summary: dict[str, Any]
     """写入 Markdown 格式的 evaluation set 校验摘要。"""
     summary_path.parent.mkdir(parents=True, exist_ok=True)
     lines = [
-        "# Evaluation Set 校验摘要",
+        "# 评估集校验摘要",
         "",
         "## 校验结果",
         "",

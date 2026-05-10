@@ -44,10 +44,10 @@ STRATEGY_LABELS = {
 def get_demo_components() -> tuple[object, ArticleRetriever]:
     """为 demo 进程加载并缓存共享的 LLM client 和检索器。
 
-    Returns:
+    返回：
         可复用的 ``(llm_client, retriever)`` 元组。
 
-    Notes:
+    说明：
         embedding 模型和 FAISS index 加载成本较高，因此 Gradio 回调共享同一组组件，
         避免每次点击按钮都重复初始化。
     """
@@ -59,10 +59,10 @@ def get_demo_components() -> tuple[object, ArticleRetriever]:
 def format_retrieved_articles_markdown(articles: Iterable[RetrievedArticle]) -> str:
     """将检索法条格式化为 demo 证据面板中的 Markdown 文本。
 
-    Args:
+    参数：
         articles: RAG 策略返回的检索法条记录。
 
-    Returns:
+    返回：
         包含法条编号、相关度分数、层级位置和正文片段的 Markdown 文本。
     """
     articles = list(articles)
@@ -84,12 +84,12 @@ def format_retrieved_articles_markdown(articles: Iterable[RetrievedArticle]) -> 
 def run_single_strategy(question: str, strategy_name: str, top_k: int) -> tuple[str, str, str]:
     """运行单个策略并返回回答、检索证据和状态信息。
 
-    Args:
+    参数：
         question: 文本框中的用户问题。
         strategy_name: 内部策略名称。
         top_k: RAG 策略使用的检索深度。
 
-    Returns:
+    返回：
         回答 Markdown、检索法条 Markdown、模型与延迟摘要。
     """
     if not question.strip():
@@ -169,8 +169,10 @@ def build_demo() -> gr.Blocks:
     """构建 Gradio Blocks 页面，但不启动服务。"""
     with gr.Blocks(title="民法典 RAG 演示") as demo:
         gr.Markdown(
-            "# 基于民法典的日常民事法律条文检索与解释系统\n"
-            "本系统仅用于民法典条文检索与一般性解释，不构成正式法律意见。"
+            "# 基于民法典的日常民事法律条文检索与解释系统\n\n"
+            "本 demo 用于展示法条级知识库、向量检索和三种 RAG 策略的差异。"
+            "系统只围绕《中华人民共和国民法典》提供一般性条文检索与解释，"
+            "不构成正式法律意见，也不能替代律师判断。"
         )
         with gr.Tab("单策略问答"):
             question = gr.Textbox(label="用户问题", value=EXAMPLE_QUESTIONS[0], lines=2)
