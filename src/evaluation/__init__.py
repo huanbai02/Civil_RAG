@@ -1,1 +1,1 @@
-"""Evaluation subpackage for civil_code_rag."""
+"""Civil_RAG 的 evaluation 子包。"""

@@ -1,7 +1,7 @@
-"""RAG strategy orchestration for the three coursework modelling strategies.
+"""三种 RAG 策略的编排层。
 
-This module wires together prompt builders, the LLM client, and optional article
-retrieval. It does not own vector-store internals or HTTP request details.
+本模块把 prompt 构建器、LLM client 和可选的法条检索器连接起来。
+本模块不负责 FAISS 向量库细节，也不直接处理 HTTP 请求。
 """
 from __future__ import annotations
 
@@ -20,28 +20,28 @@ from .prompt_builder import (
 
 
 class ChatClient(Protocol):
-    """Minimal chat-client interface required by strategies."""
+    """RAG 策略所需的最小聊天客户端接口。"""
 
     def chat(self, messages: list[LLMMessage]):
-        """Send messages and return an object with content/latency/model fields."""
+        """发送消息并返回包含内容、延迟和模型名的响应对象。"""
 
 
 @dataclass
 class PromptOnlyStrategy:
-    """Prompt-only baseline that does not retrieve Civil Code articles."""
+    """不检索民法典法条的 Prompt-only 基线策略。"""
 
     llm_client: ChatClient
     strategy_name: str = "prompt_only"
 
     def run(self, question: str, top_k: int = 0) -> StructuredAnswer:
-        """Run the baseline strategy directly against the LLM.
+        """直接调用 LLM 运行基线策略。
 
-        Args:
-            question: User question.
-            top_k: Ignored for prompt-only, kept for a stable strategy interface.
+        参数：
+            question: 用户问题。
+            top_k: Prompt-only 不使用该参数，仅用于保持统一策略接口。
 
-        Returns:
-            A StructuredAnswer with no retrieved articles.
+        返回：
+            不包含检索法条的结构化回答对象。
         """
         messages = build_prompt_only_messages(question)
         llm_response = self.llm_client.chat(messages)
@@ -50,14 +50,14 @@ class PromptOnlyStrategy:
 
 @dataclass
 class BasicRAGStrategy:
-    """Basic RAG strategy that retrieves articles and uses a free-form prompt."""
+    """先检索法条、再使用自由格式 prompt 回答的 Basic RAG 策略。"""
 
     llm_client: ChatClient
     retriever: ArticleRetriever
     strategy_name: str = "basic_rag"
 
     def run(self, question: str, top_k: int = 5) -> StructuredAnswer:
-        """Retrieve Civil Code articles and answer with Basic RAG prompting."""
+        """检索民法典法条，并使用 Basic RAG prompt 生成回答。"""
         retrieval_result = self.retriever.retrieve(question, top_k=top_k)
         messages = build_basic_rag_messages(question, retrieval_result.retrieved_articles)
         llm_response = self.llm_client.chat(messages)
@@ -66,14 +66,14 @@ class BasicRAGStrategy:
 
 @dataclass
 class StructuredRAGStrategy:
-    """Structured RAG strategy with mandatory output sections."""
+    """带固定输出栏目的 Structured RAG 策略。"""
 
     llm_client: ChatClient
     retriever: ArticleRetriever
     strategy_name: str = "structured_rag"
 
     def run(self, question: str, top_k: int = 5) -> StructuredAnswer:
-        """Retrieve articles and request a fixed-section Civil Code explanation."""
+        """检索法条，并要求模型生成固定栏目形式的民法典解释。"""
         retrieval_result = self.retriever.retrieve(question, top_k=top_k)
         messages = build_structured_rag_messages(question, retrieval_result.retrieved_articles)
         llm_response = self.llm_client.chat(messages)
@@ -81,7 +81,7 @@ class StructuredRAGStrategy:
 
 
 def build_answer(question: str, strategy_name: str, llm_response, retrieved_articles: list[RetrievedArticle]) -> StructuredAnswer:
-    """Create the shared answer schema from an LLM response and retrieval evidence."""
+    """根据 LLM 响应和检索证据构造统一回答 schema。"""
     return StructuredAnswer(
         question=question,
         strategy=strategy_name,
@@ -93,22 +93,22 @@ def build_answer(question: str, strategy_name: str, llm_response, retrieved_arti
 
 
 def create_strategy(strategy_name: str, llm_client: ChatClient, retriever: ArticleRetriever | None = None):
-    """Factory for strategy names used by CLI and later demo code.
+    """根据策略名称创建 CLI 和 demo 共用的策略对象。
 
-    Args:
-        strategy_name: One of ``prompt_only``, ``basic_rag``, or ``structured_rag``.
-        llm_client: Shared LLM client.
-        retriever: Required for RAG strategies.
+    参数：
+        strategy_name: ``prompt_only``、``basic_rag`` 或 ``structured_rag``。
+        llm_client: 共享 LLM client。
+        retriever: RAG 策略必须提供的检索器。
 
-    Raises:
-        ValueError: If strategy name is unknown or retriever is missing for RAG.
+    异常：
+        ValueError: 策略名称未知，或 RAG 策略缺少检索器。
     """
     if strategy_name == "prompt_only":
         return PromptOnlyStrategy(llm_client=llm_client)
     if retriever is None:
-        raise ValueError(f"Strategy {strategy_name} requires a retriever.")
+        raise ValueError(f"策略 {strategy_name} 需要提供 retriever。")
     if strategy_name == "basic_rag":
         return BasicRAGStrategy(llm_client=llm_client, retriever=retriever)
     if strategy_name == "structured_rag":
         return StructuredRAGStrategy(llm_client=llm_client, retriever=retriever)
-    raise ValueError(f"Unknown strategy: {strategy_name}")
+    raise ValueError(f"未知策略：{strategy_name}")

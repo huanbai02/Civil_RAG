@@ -1,4 +1,4 @@
-"""Tests for evaluation metrics used in batch strategy comparison."""
+"""测试批量策略对比使用的 evaluation 指标。"""
 
 from src.evaluation.metrics import (
     compute_format_completeness,
@@ -10,7 +10,7 @@ from src.schemas import RetrievedArticle
 
 
 def _article(number: str, number_int: int) -> RetrievedArticle:
-    """Create a minimal retrieved article for metric tests."""
+    """创建指标测试所需的最小检索法条。"""
     return RetrievedArticle(
         article_id=f"article_{number_int:04d}",
         article_number=number,
@@ -21,7 +21,7 @@ def _article(number: str, number_int: int) -> RetrievedArticle:
 
 
 def test_retrieval_metrics_compute_top_hit_and_recall():
-    """Retrieval metrics should compare ranked retrieved articles with gold labels."""
+    """检索指标应比较排序后的检索法条和 gold labels。"""
     retrieved = [_article("第四百六十九条", 469), _article("第四百九十条", 490)]
 
     metrics = compute_retrieval_metrics(retrieved, gold_articles=["第四百六十九条", "第一百三十五条"])
@@ -32,7 +32,7 @@ def test_retrieval_metrics_compute_top_hit_and_recall():
 
 
 def test_citation_detection_and_hallucination_rate():
-    """Citation metrics should detect cited and hallucinated article numbers."""
+    """引用指标应识别回答中引用和无检索支持的法条编号。"""
     answer_text = "依据第四百六十九条和第九百九十九条，可以初步解释。"
     cited = detect_cited_articles(answer_text)
 
@@ -40,7 +40,7 @@ def test_citation_detection_and_hallucination_rate():
 
 
 def test_format_completeness_and_disclaimer_detection():
-    """Structured answers should be checked for required sections and disclaimer."""
+    """结构化回答应检查必需栏目和免责声明。"""
     answer_text = "【相关民法典条文】x\n【通俗解释】x\n【适用边界】x\n【免责声明】本回答仅供学习参考，不构成正式法律意见。"
 
     assert compute_format_completeness(answer_text) == 1.0

@@ -1,7 +1,7 @@
-"""Qualitative case export helpers for evaluation outputs.
+"""从 evaluation 输出中导出定性分析样例。
 
-This module creates lightweight JSON exports that can be inspected when writing
-the report. It does not run models or compute quantitative metrics.
+本模块只创建轻量 JSON 导出，便于后续人工查看成功、失败、边界和拒答案例。
+本模块不运行模型，也不计算定量指标。
 """
 from __future__ import annotations
 
@@ -12,15 +12,15 @@ from src.utils.io import write_json
 
 
 def export_qualitative_cases(prediction_records: Sequence[dict], output_path: Path, limit: int = 20) -> Path:
-    """Export a small subset of prediction records for manual qualitative review.
+    """导出少量 prediction records，用于人工定性分析。
 
-    Args:
-        prediction_records: Records produced by the evaluation runner.
-        output_path: JSON output path.
-        limit: Maximum number of records to include.
+    参数：
+        prediction_records: evaluation runner 生成的 prediction 记录。
+        output_path: JSON 输出路径。
+        limit: 最多导出的记录数量。
 
-    Returns:
-        The output path for convenience.
+    返回：
+        输出路径，便于调用方继续引用。
     """
     selected_records = list(prediction_records)[:limit]
     write_json(output_path, selected_records)

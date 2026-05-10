@@ -1,4 +1,4 @@
-"""Tests for RAG prompt building and strategy orchestration."""
+"""测试 RAG prompt 构建和策略编排行为。"""
 from dataclasses import dataclass
 
 from src.rag.prompts import STRUCTURED_REQUIRED_SECTIONS
@@ -8,7 +8,7 @@ from src.schemas import RetrievedArticle
 
 
 class FakeLLMClient:
-    """Small fake LLM client used to inspect strategy prompts without API calls."""
+    """用于在不调用 API 的情况下检查策略 prompt 的轻量假 LLM client。"""
 
     def __init__(self, content="模型回答"):
         self.content = content
@@ -21,13 +21,13 @@ class FakeLLMClient:
 
 @dataclass
 class FakeRetrieverResult:
-    """Return type compatible with ArticleRetriever.retrieve output."""
+    """与 ArticleRetriever.retrieve 输出兼容的返回类型。"""
 
     retrieved_articles: list[RetrievedArticle]
 
 
 class FakeRetriever:
-    """Retriever fake returning deterministic article evidence."""
+    """返回确定性法条证据的假检索器。"""
 
     def __init__(self, articles):
         self.articles = articles
@@ -41,7 +41,7 @@ class FakeRetriever:
 
 
 def sample_article():
-    """Build a representative retrieved Civil Code article for strategy tests."""
+    """构造策略测试使用的代表性检索法条。"""
     return RetrievedArticle(
         article_id="article_0469",
         article_number="第四百六十九条",
@@ -55,7 +55,7 @@ def sample_article():
 
 
 def test_structured_prompt_requires_all_four_sections():
-    """Structured RAG prompt should explicitly require the four fixed sections."""
+    """Structured RAG prompt 应明确要求四个固定栏目。"""
     messages = build_structured_rag_messages("口头合同有效吗？", [sample_article()])
     combined = "\n".join(message.content for message in messages)
 
@@ -65,7 +65,7 @@ def test_structured_prompt_requires_all_four_sections():
 
 
 def test_basic_rag_prompt_includes_retrieved_article_context():
-    """Basic RAG prompt should include retrieved Civil Code evidence."""
+    """Basic RAG prompt 应包含检索到的民法典证据。"""
     messages = build_basic_rag_messages("口头合同有效吗？", [sample_article()])
     combined = "\n".join(message.content for message in messages)
 
@@ -75,7 +75,7 @@ def test_basic_rag_prompt_includes_retrieved_article_context():
 
 
 def test_prompt_only_strategy_does_not_call_retriever():
-    """Prompt-only baseline should call only the LLM client."""
+    """Prompt-only 基线只应调用 LLM client。"""
     llm_client = FakeLLMClient(content="baseline answer")
     strategy = PromptOnlyStrategy(llm_client=llm_client)
 
@@ -87,7 +87,7 @@ def test_prompt_only_strategy_does_not_call_retriever():
 
 
 def test_structured_rag_strategy_uses_retriever_and_returns_articles():
-    """Structured RAG should retrieve articles before calling the LLM."""
+    """Structured RAG 应先检索法条再调用 LLM。"""
     article = sample_article()
     retriever = FakeRetriever([article])
     llm_client = FakeLLMClient(content="【相关民法典条文】第四百六十九条\n【通俗解释】可以。\n【适用边界】需看具体约定。\n【免责声明】仅供参考。")

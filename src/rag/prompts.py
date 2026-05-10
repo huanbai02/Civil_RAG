@@ -1,7 +1,6 @@
-"""Prompt constants for Civil Code RAG strategies.
+"""民法典 RAG 策略使用的 prompt 常量。
 
-This module defines reusable prompt text only. It does not perform retrieval,
-call an LLM, or parse model responses.
+本模块只定义可复用的 prompt 文本，不执行检索、不调用 LLM，也不解析模型回答。
 """
 
 SYSTEM_BOUNDARY_PROMPT = """你是一个民法典法条检索与解释系统。

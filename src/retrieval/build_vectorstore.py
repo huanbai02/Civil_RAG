@@ -1,8 +1,7 @@
-"""Command-line orchestration for building the Civil Code FAISS vector store.
+"""构建民法典 FAISS 向量库的检索层编排模块。
 
-This retrieval-layer module reads processed article records, embeds them, builds
-the FAISS index, and persists the index artifacts. It does not parse raw source
-documents, run question answering, or call an LLM.
+本模块读取已预处理的法条记录，调用 embedding 模型进行向量化，构建 FAISS index，
+并持久化 index artifacts。它不解析原始文档、不运行问答，也不调用 LLM。
 """
 from __future__ import annotations
 
@@ -23,22 +22,22 @@ def build_vectorstore(
     model_name: str,
     normalize_embeddings: bool,
 ) -> int:
-    """Build and persist the FAISS vector store.
+    """构建并持久化 FAISS 向量库。
 
-    Args:
-        source_articles_path: Processed article JSON produced by preprocessing.
-        index_path: Target path for the FAISS binary index.
-        index_articles_path: Target path for the article copy aligned with index rows.
-        metadata_path: Target path for small vector-store metadata.
-        model_name: SentenceTransformer model name/path.
-        normalize_embeddings: Whether vectors should be normalized before FAISS.
+    参数：
+        source_articles_path: 预处理脚本输出的法条 JSON 路径。
+        index_path: FAISS 二进制 index 输出路径。
+        index_articles_path: 与 index 行对齐的法条 JSON 副本输出路径。
+        metadata_path: 小型向量库元数据输出路径。
+        model_name: SentenceTransformer 模型名或路径。
+        normalize_embeddings: 向量写入 FAISS 前是否归一化。
 
-    Returns:
-        Number of indexed articles.
+    返回：
+        已索引法条数量。
 
-    Raises:
-        File and validation errors are allowed to surface because a vector store
-        built from missing or invalid article data would be unsafe for citation.
+    异常：
+        文件和数据校验错误会直接向上抛出，因为用缺失或非法法条数据构建向量库会导致
+        后续引用证据不可靠。
     """
     articles = load_articles(source_articles_path)
     embedding_model = create_embedding_model(
@@ -59,19 +58,19 @@ def build_vectorstore(
 
 
 def build_arg_parser() -> argparse.ArgumentParser:
-    """Create CLI arguments for vector-store construction."""
-    parser = argparse.ArgumentParser(description="Build the FAISS vector store for Civil Code articles.")
-    parser.add_argument("--articles", type=Path, default=None, help="Path to the processed article JSON file.")
-    parser.add_argument("--index", type=Path, default=None, help="Path to write the FAISS index file.")
-    parser.add_argument("--index-articles", type=Path, default=None, help="Path to write the article JSON copy aligned with index rows.")
-    parser.add_argument("--metadata", type=Path, default=None, help="Path to write vector store metadata.")
-    parser.add_argument("--model-name", type=str, default=None, help="Embedding model name to use.")
-    parser.add_argument("--no-normalize", action="store_true", help="Disable embedding normalization.")
+    """创建向量库构建命令的命令行参数。"""
+    parser = argparse.ArgumentParser(description="构建民法典法条 FAISS 向量库。")
+    parser.add_argument("--articles", type=Path, default=None, help="预处理后的法条 JSON 文件路径。")
+    parser.add_argument("--index", type=Path, default=None, help="FAISS index 输出路径。")
+    parser.add_argument("--index-articles", type=Path, default=None, help="与 index 行对齐的法条 JSON 输出路径。")
+    parser.add_argument("--metadata", type=Path, default=None, help="向量库元数据输出路径。")
+    parser.add_argument("--model-name", type=str, default=None, help="要使用的 embedding 模型名称。")
+    parser.add_argument("--no-normalize", action="store_true", help="关闭 embedding 归一化。")
     return parser
 
 
 def main() -> None:
-    """Resolve configured paths and build the vector store from article JSON."""
+    """解析配置路径，并根据法条 JSON 构建向量库。"""
     args = build_arg_parser().parse_args()
     settings = get_settings()
     articles_path = args.articles or settings.resolve_path(settings.preprocess.output_json)
@@ -89,10 +88,10 @@ def main() -> None:
         model_name=model_name,
         normalize_embeddings=normalize_embeddings,
     )
-    print(f"indexed_articles={indexed_article_count}")
-    print(f"index_path={index_path}")
-    print(f"index_articles_path={index_articles_path}")
-    print(f"metadata_path={metadata_path}")
+    print(f"已索引法条数量={indexed_article_count}")
+    print(f"FAISS索引路径={index_path}")
+    print(f"索引法条路径={index_articles_path}")
+    print(f"元数据路径={metadata_path}")
 
 
 if __name__ == "__main__":

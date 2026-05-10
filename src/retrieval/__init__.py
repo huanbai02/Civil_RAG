@@ -1,1 +1,1 @@
-"""Retrieval subpackage for civil_code_rag."""
+"""Civil_RAG 的检索子包。"""

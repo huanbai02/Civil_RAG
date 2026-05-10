@@ -1,12 +1,11 @@
-"""Prompt builders for prompt-only, Basic RAG, and Structured RAG.
+"""Prompt-only、Basic RAG 和 Structured RAG 的 prompt 构建函数。
 
-This module formats user questions and retrieved article evidence into typed LLM
-messages. It does not call the model or perform retrieval.
+本模块负责把用户问题和检索到的法条证据格式化为类型明确的 LLM 消息。
+本模块不调用模型，也不执行检索。
 """
 from __future__ import annotations
 
 from typing import Sequence
-
 from src.llm.llm_client import LLMMessage
 from src.schemas import RetrievedArticle
 
@@ -14,14 +13,14 @@ from .prompts import BASIC_RAG_INSTRUCTION, STRUCTURED_RAG_INSTRUCTION, SYSTEM_B
 
 
 def format_retrieved_articles(articles: Sequence[RetrievedArticle], max_article_chars: int = 1200) -> str:
-    """Format retrieved article evidence for inclusion in a prompt.
+    """将检索法条格式化为可放入 prompt 的证据文本。
 
-    Args:
-        articles: Ranked retrieved article records.
-        max_article_chars: Per-article truncation limit to keep prompts bounded.
+    参数：
+        articles: 按相关度排序的检索法条记录。
+        max_article_chars: 单条法条正文截断长度，用于控制 prompt 长度。
 
-    Returns:
-        A readable context block preserving article number, hierarchy, and text.
+    返回：
+        保留法条编号、层级和正文的可读上下文文本。
     """
     if not articles:
         return "未检索到可用的民法典条文。"
@@ -37,7 +36,7 @@ def format_retrieved_articles(articles: Sequence[RetrievedArticle], max_article_
 
 
 def build_prompt_only_messages(question: str) -> list[LLMMessage]:
-    """Build messages for the prompt-only baseline without retrieval context."""
+    """构建 Prompt-only 基线消息，不提供检索上下文。"""
     return [
         LLMMessage(role="system", content=SYSTEM_BOUNDARY_PROMPT),
         LLMMessage(
@@ -52,7 +51,7 @@ def build_prompt_only_messages(question: str) -> list[LLMMessage]:
 
 
 def build_basic_rag_messages(question: str, articles: Sequence[RetrievedArticle]) -> list[LLMMessage]:
-    """Build messages for Basic RAG with retrieved article context."""
+    """构建 Basic RAG 消息，将检索法条作为上下文传入模型。"""
     context = format_retrieved_articles(articles)
     return [
         LLMMessage(role="system", content=SYSTEM_BOUNDARY_PROMPT),
@@ -64,7 +63,7 @@ def build_basic_rag_messages(question: str, articles: Sequence[RetrievedArticle]
 
 
 def build_structured_rag_messages(question: str, articles: Sequence[RetrievedArticle]) -> list[LLMMessage]:
-    """Build messages for Structured RAG with fixed output sections."""
+    """构建 Structured RAG 消息，要求模型输出固定栏目。"""
     context = format_retrieved_articles(articles)
     return [
         LLMMessage(role="system", content=SYSTEM_BOUNDARY_PROMPT),

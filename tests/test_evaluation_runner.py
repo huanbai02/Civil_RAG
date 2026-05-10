@@ -1,4 +1,4 @@
-"""Tests for batch evaluation runner behavior without real model API calls."""
+"""测试不依赖真实模型 API 调用的批量 evaluation runner 行为。"""
 from pathlib import Path
 
 from src.evaluation.run_evaluation import run_evaluation
@@ -6,7 +6,7 @@ from src.schemas import RetrievedArticle
 
 
 class FakeStrategy:
-    """Strategy fake returning deterministic answers for runner tests."""
+    """为 runner 测试返回确定性回答的假策略。"""
 
     def __init__(self, strategy_name: str):
         self.strategy_name = strategy_name
@@ -42,7 +42,7 @@ class FakeStrategy:
 
 
 def test_run_evaluation_writes_predictions_and_metrics(tmp_path: Path):
-    """The runner should write prediction and aggregate metric artifacts."""
+    """Runner 应写出 prediction 和聚合指标文件。"""
     questions = [
         {
             "question_id": "q001",

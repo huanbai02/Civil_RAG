@@ -1,8 +1,7 @@
-"""Evaluation metrics for Civil Code RAG strategy comparison.
+"""民法典 RAG 策略对比使用的 evaluation 指标。
 
-This module computes deterministic metrics from retrieved articles and generated
-answers. It does not run retrieval, call LLM APIs, or decide legal correctness
-beyond comparing outputs with the evaluation set labels.
+本模块根据检索法条和生成回答计算确定性工程指标。它不执行检索、不调用 LLM，
+也不在超出评估标签对比范围外判断法律正确性。
 """
 from __future__ import annotations
 
@@ -18,27 +17,27 @@ DISCLAIMER_KEYWORDS = ["不构成正式法律意见", "仅供学习", "仅供参
 
 
 def normalize_article_label(article_label: str) -> str:
-    """Normalize article labels for metric comparison.
+    """规范化用于指标比较的法条标签。
 
-    Args:
-        article_label: Article label from gold data, retrieval, or generated text.
+    参数：
+        article_label: 来自 gold data、检索结果或生成文本的法条标签。
 
-    Returns:
-        A stripped label such as ``第四百六十九条``.
+    返回：
+        去除法律名称前缀后的法条标签，例如 ``第四百六十九条``。
     """
     return article_label.strip().replace("《中华人民共和国民法典》", "")
 
 
 def compute_retrieval_metrics(retrieved_articles: Sequence[RetrievedArticle], gold_articles: Sequence[str]) -> dict:
-    """Compute top-k retrieval hit and recall metrics for one question.
+    """计算单个问题的 top-k 检索命中和召回指标。
 
-    Args:
-        retrieved_articles: Ranked retrieved article records.
-        gold_articles: Gold article labels from the evaluation set.
+    参数：
+        retrieved_articles: 按相关度排序的检索法条记录。
+        gold_articles: evaluation set 标注的 gold article 标签。
 
-    Returns:
-        Metrics for Top-1 hit, Top-3 recall, and Top-5 recall. Out-of-scope
-        questions with no gold articles return zeros for retrieval metrics.
+    返回：
+        Top-1 hit、Top-3 recall 和 Top-5 recall。没有 gold articles 的超出范围问题
+        在检索指标上返回 0。
     """
     normalized_gold = {normalize_article_label(article) for article in gold_articles if article}
     retrieved_labels = [normalize_article_label(article.article_number) for article in retrieved_articles]
@@ -56,17 +55,16 @@ def compute_retrieval_metrics(retrieved_articles: Sequence[RetrievedArticle], go
 
 
 def detect_cited_articles(answer_text: str) -> list[str]:
-    """Extract Civil Code article labels cited in generated answer text."""
+    """从生成回答中抽取被引用的民法典法条标签。"""
     citations = ARTICLE_CITATION_PATTERN.findall(answer_text)
     return list(dict.fromkeys(normalize_article_label(citation) for citation in citations))
 
 
 def compute_citation_metrics(answer_text: str, retrieved_articles: Sequence[RetrievedArticle]) -> dict:
-    """Compute citation accuracy and hallucination rate for one answer.
+    """计算单个回答的引用准确率和无检索支持引用比例。
 
-    A cited article is counted as grounded when it appears in the retrieved
-    article list. Citations not present in retrieved context are treated as
-    hallucinated citations for this engineering metric.
+    回答引用的法条如果出现在当前检索结果中，则计为 grounded；如果未出现在当前检索上下文中，
+    则计入 hallucinated articles。这里的 hallucinated 是工程指标含义，不代表完整法律事实判断。
     """
     cited_articles = detect_cited_articles(answer_text)
     retrieved_labels = {normalize_article_label(article.article_number) for article in retrieved_articles}
@@ -89,18 +87,18 @@ def compute_citation_metrics(answer_text: str, retrieved_articles: Sequence[Retr
 
 
 def compute_format_completeness(answer_text: str) -> float:
-    """Return the fraction of required Structured RAG sections present."""
+    """返回 Structured RAG 必需栏目在回答中出现的比例。"""
     present_count = sum(1 for section in STRUCTURED_REQUIRED_SECTIONS if section in answer_text)
     return present_count / len(STRUCTURED_REQUIRED_SECTIONS)
 
 
 def has_disclaimer(answer_text: str) -> float:
-    """Return 1.0 when answer text contains a recognizable disclaimer."""
+    """回答包含可识别免责声明时返回 1.0，否则返回 0.0。"""
     return 1.0 if any(keyword in answer_text for keyword in DISCLAIMER_KEYWORDS) else 0.0
 
 
 def compute_answer_metrics(answer_text: str, retrieved_articles: Sequence[RetrievedArticle]) -> dict:
-    """Compute answer-level citation, format, disclaimer, and safety metrics."""
+    """计算回答级引用、格式完整性和免责声明指标。"""
     citation_metrics = compute_citation_metrics(answer_text, retrieved_articles)
     return {
         **citation_metrics,
@@ -110,7 +108,7 @@ def compute_answer_metrics(answer_text: str, retrieved_articles: Sequence[Retrie
 
 
 def average(values: Iterable[float]) -> float:
-    """Compute a safe arithmetic mean for metric aggregation."""
+    """安全计算指标均值；空序列返回 0。"""
     values = list(values)
     if not values:
         return 0.0

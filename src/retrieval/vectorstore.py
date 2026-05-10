@@ -1,9 +1,7 @@
-"""FAISS vector store utilities for Civil Code article retrieval.
+"""民法典法条检索使用的 FAISS 向量库工具。
 
-This retrieval-layer module is responsible for building, saving, loading, and
-querying a FAISS index over article-level Civil Code records. It deliberately
-returns typed article evidence only; it does not generate legal explanations,
-construct prompts, or make legal judgments.
+本检索层模块负责构建、保存、加载和查询法条级 FAISS index。模块只返回类型明确的
+法条证据，不生成法律解释、不构建 prompt，也不做法律判断。
 """
 from __future__ import annotations
 
@@ -21,7 +19,6 @@ from .embedding_model import EmbeddingModel
 
 
 CHINESE_QUERY_STOP_CHARS = set("？，。！？的了吗呢啊我你他她它们和与及或在是有需要可以")
-
 
 QUERY_EXPANSION_RULES = [
     {
@@ -68,19 +65,17 @@ QUERY_EXPANSION_RULES = [
 
 
 def format_article_for_embedding(article: CivilCodeArticle) -> str:
-    """Format one article and its hierarchy metadata for vector indexing.
+    """将单条法条及其层级信息格式化为向量索引文本。
 
-    Args:
-        article: A validated Civil Code article record.
+    参数：
+        article: 已校验的民法典法条记录。
 
-    Returns:
-        A newline-separated string containing law name, hierarchy labels, article
-        number, and article text.
+    返回：
+        包含法律名称、编章节、法条编号和正文的换行分隔文本。
 
-    Notes:
-        The vector store remains article-level. Adding hierarchy labels only
-        improves semantic matching; it does not merge multiple articles into one
-        chunk or add non-source content to the article record itself.
+    说明：
+        向量库仍保持法条级粒度。加入层级标签只是为了改善语义匹配，
+        不会把多条法条合并成一个 chunk，也不会向法条记录写入非来源内容。
     """
     article_parts = [
         article.law_name,
@@ -94,20 +89,17 @@ def format_article_for_embedding(article: CivilCodeArticle) -> str:
 
 
 def expand_query_for_embedding(query: str) -> str:
-    """Expand short everyday questions with transparent retrieval-only keywords.
+    """为短日常问题追加透明的检索专用关键词。
 
-    Args:
-        query: The original user question.
+    参数：
+        query: 原始用户问题。
 
-    Returns:
-        The original query plus conservative Civil-Code terminology when a known
-        everyday wording is detected.
+    返回：
+        原始问题，以及在命中已知日常表述时追加的保守民法典术语。
 
-    Notes:
-        This function only affects retrieval. It must not be used as generated
-        legal advice, and it must not introduce facts that are absent from the
-        Civil Code article text. The expansion rules are intentionally small and
-        explicit so they can be inspected in evaluation.
+    说明：
+        本函数只影响检索，不应被当作生成式法律建议。扩展词不得引入民法典法条文本
+        中不存在的事实。规则刻意保持少量、显式，便于在 evaluation 中检查。
     """
     expanded_parts = [query]
     for rule in QUERY_EXPANSION_RULES:
@@ -117,20 +109,18 @@ def expand_query_for_embedding(query: str) -> str:
 
 
 def lexical_relevance_score(query: str, document: str) -> float:
-    """Compute a bounded lexical reranking boost for one candidate article.
+    """计算候选法条的有界词面重排加分。
 
-    Args:
-        query: The original user question before retrieval expansion.
-        document: The formatted article text used for matching.
+    参数：
+        query: 检索扩展前的原始用户问题。
+        document: 用于匹配的格式化法条文本。
 
-    Returns:
-        A small non-negative score. The score is capped so the dense vector score
-        remains the main ranking signal.
+    返回：
+        非负小分数。分数有上限，保证 dense vector 分数仍是主要排序信号。
 
-    Notes:
-        Chinese legal queries often contain short exact terms such as "口头",
-        "肖像", or "遗嘱". Dense embeddings can underweight these terms, so this
-        deterministic boost improves grounding while remaining explainable.
+    说明：
+        中文法律问题常包含“口头”“肖像”“遗嘱”等短精确词。Dense embedding 可能低估
+        这些词，因此使用确定性加分改善 grounding，同时保持可解释性。
     """
     query_chars = {
         character
@@ -146,11 +136,10 @@ def lexical_relevance_score(query: str, document: str) -> float:
 
 
 def query_phrases(query: str) -> list[str]:
-    """Return exact legal phrases that should be boosted for a query.
+    """返回当前问题中应被加权的精确法律短语。
 
-    The phrase list is derived from the same transparent rule table as query
-    expansion. It is private to retrieval ranking and should not be displayed as
-    model-generated legal reasoning.
+    短语列表来自与 query expansion 相同的透明规则表。它只服务于检索排序，
+    不应展示为模型生成的法律推理。
     """
     phrases: list[str] = []
     for rule in QUERY_EXPANSION_RULES:
@@ -161,7 +150,7 @@ def query_phrases(query: str) -> list[str]:
 
 @dataclass
 class VectorStoreConfig:
-    """File paths needed to persist and reload a FAISS article vector store."""
+    """持久化和重新加载 FAISS 法条向量库所需的文件路径。"""
 
     index_path: Path
     articles_path: Path
@@ -170,21 +159,21 @@ class VectorStoreConfig:
 
 @dataclass
 class FaissVectorStore:
-    """In-memory FAISS index paired with ordered Civil Code article records."""
+    """内存中的 FAISS index，以及与 index 行顺序一致的民法典法条记录。"""
 
     index: faiss.Index
     articles: List[CivilCodeArticle]
     embeddings: np.ndarray
 
     def search(self, query_vector: np.ndarray, top_k: int = 5) -> tuple[np.ndarray, np.ndarray]:
-        """Run raw FAISS search for a single query vector.
+        """对单个 query vector 执行原始 FAISS 搜索。
 
-        Args:
-            query_vector: A one-dimensional embedding vector or a one-row matrix.
-            top_k: Number of nearest neighbors to request from FAISS.
+        参数：
+            query_vector: 一维 embedding 向量或单行矩阵。
+            top_k: 向 FAISS 请求的近邻数量。
 
-        Returns:
-            A tuple of ``(scores, indices)`` arrays returned by FAISS.
+        返回：
+            FAISS 返回的 ``(scores, indices)`` 数组。
         """
         normalized_query_vector = np.asarray(query_vector, dtype="float32")
         if normalized_query_vector.ndim == 1:
@@ -195,13 +184,13 @@ class FaissVectorStore:
 
 @dataclass
 class SearchResult:
-    """Internal retrieval result before conversion to the public schema."""
+    """转换为公共 schema 之前的内部检索结果。"""
 
     article: CivilCodeArticle
     score: float
 
     def to_retrieved_article(self) -> RetrievedArticle:
-        """Convert this internal result into the stable cross-module schema."""
+        """将内部检索结果转换为跨模块稳定使用的检索结果 schema。"""
         return RetrievedArticle(
             article_id=self.article.article_id,
             article_number=self.article.article_number,
@@ -216,35 +205,34 @@ class SearchResult:
 
 
 class FaissVectorStoreManager:
-    """Build, persist, load, and query a FAISS-backed article vector store."""
+    """构建、持久化、加载和查询 FAISS 法条向量库。"""
 
     def __init__(self, config: VectorStoreConfig, embedding_model: EmbeddingModel) -> None:
-        """Create a manager around persisted paths and an embedding backend.
+        """创建向量库管理器。
 
-        Args:
-            config: Paths for index, stored articles, and vector-store metadata.
-            embedding_model: Object that converts text into dense vectors.
+        参数：
+            config: index、法条 JSON 和元数据文件路径。
+            embedding_model: 将文本转换为 dense vector 的组件。
         """
         self.config = config
         self.embedding_model = embedding_model
 
     def build(self, articles: Sequence[CivilCodeArticle]) -> FaissVectorStore:
-        """Build an inner-product FAISS index from Civil Code articles.
+        """根据民法典法条构建内积 FAISS index。
 
-        Args:
-            articles: Ordered article records to index.
+        参数：
+            articles: 待索引的有序法条记录。
 
-        Returns:
-            A vector store containing the FAISS index and original article order.
+        返回：
+            包含 FAISS index 和原始法条顺序的向量库对象。
 
-        Raises:
-            ValueError: If the article list is empty or the embedding model
-                returns an empty embedding matrix.
+        异常：
+            ValueError: 法条列表为空，或 embedding 模型返回空矩阵。
         """
         article_texts_for_indexing = [format_article_for_embedding(article) for article in articles]
         embeddings = self.embedding_model.encode(article_texts_for_indexing)
         if embeddings.size == 0:
-            raise ValueError("Cannot build a vector store from an empty article list.")
+            raise ValueError("不能使用空法条列表构建向量库。")
 
         embedding_dimension = embeddings.shape[1]
         index = faiss.IndexFlatIP(embedding_dimension)
@@ -252,11 +240,11 @@ class FaissVectorStoreManager:
         return FaissVectorStore(index=index, articles=list(articles), embeddings=embeddings)
 
     def save(self, store: FaissVectorStore) -> None:
-        """Persist the FAISS index and article records to disk.
+        """将 FAISS index 和法条记录持久化到磁盘。
 
-        Side effects:
-            Writes three files: the FAISS binary index, the validated article JSON
-            used by the index, and a small metadata JSON file.
+        副作用：
+            写入三个文件：FAISS 二进制 index、与 index 行对齐的法条 JSON、
+            以及小型元数据 JSON。
         """
         ensure_parent_dir(self.config.index_path)
         ensure_parent_dir(self.config.articles_path)
@@ -273,15 +261,14 @@ class FaissVectorStoreManager:
         )
 
     def load(self) -> FaissVectorStore:
-        """Load a previously saved FAISS vector store from disk.
+        """从磁盘加载已保存的 FAISS 向量库。
 
-        Returns:
-            A vector store with a live FAISS index and validated article records.
+        返回：
+            包含可用 FAISS index 和已校验法条记录的向量库对象。
 
-        Raises:
-            Any file or JSON parsing errors from missing/corrupt persisted files
-            are allowed to surface, because retrieval cannot run safely without a
-            complete index and matching article metadata.
+        异常：
+            缺失或损坏文件导致的文件/JSON 解析错误会直接抛出，因为没有完整且匹配的
+            index 与法条元数据时，检索不能安全运行。
         """
         index = faiss.read_index(str(self.config.index_path))
         articles_data = read_json(self.config.articles_path)
@@ -290,20 +277,19 @@ class FaissVectorStoreManager:
         return FaissVectorStore(index=index, articles=articles, embeddings=placeholder_embeddings)
 
     def search(self, store: FaissVectorStore, query: str, top_k: int = 5) -> List[SearchResult]:
-        """Search articles and rerank FAISS candidates with lexical evidence.
+        """检索法条，并结合词面证据对 FAISS 候选结果重排。
 
-        Args:
-            store: Loaded vector store.
-            query: Original user question.
-            top_k: Number of final article results to return.
+        参数：
+            store: 已加载的向量库。
+            query: 原始用户问题。
+            top_k: 最终返回的法条数量。
 
-        Returns:
-            Search results sorted by combined dense and lexical score.
+        返回：
+            按 dense 分数和词面分数组合排序后的检索结果。
 
-        Notes:
-            FAISS supplies the main semantic signal. The lexical reranker is a
-            bounded, deterministic boost for exact legal terms so retrieval stays
-            grounded and explainable for evaluation.
+        说明：
+            FAISS 提供主要语义信号。词面重排只提供有界、确定性的精确法律术语加分，
+            使检索在 evaluation 中更稳定、可解释。
         """
         expanded_query = expand_query_for_embedding(query)
         query_vector = self.embedding_model.encode([expanded_query])[0]

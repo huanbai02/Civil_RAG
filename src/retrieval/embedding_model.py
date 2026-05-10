@@ -1,9 +1,8 @@
-"""Embedding model wrappers for the retrieval layer.
+"""检索层使用的 embedding 模型封装。
 
-This module owns text-to-vector conversion for Civil Code retrieval. It exposes a
-small protocol used by vector-store code, a production SentenceTransformer
-implementation, and a deterministic fallback for tests/offline smoke checks. It
-does not build FAISS indexes, run retrieval, or generate legal explanations.
+本模块负责民法典检索中的文本向量化，提供向量库代码依赖的最小协议、
+正式的 SentenceTransformer 实现，以及用于测试/离线冒烟检查的确定性 fallback。
+本模块不构建 FAISS index、不执行检索，也不生成法律解释。
 """
 from __future__ import annotations
 
@@ -14,47 +13,45 @@ import numpy as np
 
 
 class EmbeddingModel(Protocol):
-    """Interface for components that convert text batches into dense vectors."""
+    """将文本批量转换为 dense vector 的组件接口。"""
 
     def encode(self, texts: Sequence[str]) -> np.ndarray:
-        """Encode texts into a two-dimensional float32 vector matrix.
+        """将文本编码为二维 float32 向量矩阵。
 
-        Args:
-            texts: Ordered text batch. The output row order must match this order.
+        参数：
+            texts: 有序文本批次，输出矩阵行顺序必须与输入顺序一致。
 
-        Returns:
-            A matrix shaped ``(len(texts), embedding_dimension)``.
+        返回：
+            形状为 ``(len(texts), embedding_dimension)`` 的矩阵。
         """
 
 
 @dataclass
 class SentenceTransformerEmbeddingModel:
-    """SentenceTransformer-backed embedding model for real retrieval.
+    """基于 SentenceTransformer 的正式检索 embedding 模型。
 
-    Args:
-        model_name: Hugging Face or local model name/path.
-        normalize_embeddings: Whether to normalize vectors during encoding. This
-            should stay true when using inner-product FAISS search as cosine
-            similarity approximation.
+    参数：
+        model_name: Hugging Face 模型名或本地模型路径。
+        normalize_embeddings: 编码时是否归一化向量。使用内积 FAISS 近似 cosine
+            similarity 时应保持为 true。
     """
 
     model_name: str
     normalize_embeddings: bool = True
 
     def __post_init__(self) -> None:
-        """Load the SentenceTransformer model after dataclass initialization.
+        """dataclass 初始化后加载 SentenceTransformer 模型。
 
-        Raises:
-            ImportError or model-loading exceptions from sentence-transformers are
-            allowed to propagate to the factory, where they can be converted into
-            a controlled fallback when appropriate.
+        异常：
+            sentence-transformers 的导入错误或模型加载异常会继续向上抛出，
+            由工厂函数决定是否转换为受控 fallback。
         """
         from sentence_transformers import SentenceTransformer
 
         self._model = SentenceTransformer(self.model_name)
 
     def encode(self, texts: Sequence[str]) -> np.ndarray:
-        """Embed texts with SentenceTransformer and return a float32 matrix."""
+        """使用 SentenceTransformer 编码文本，并返回 float32 矩阵。"""
         embeddings = self._model.encode(
             list(texts),
             normalize_embeddings=self.normalize_embeddings,
@@ -66,24 +63,22 @@ class SentenceTransformerEmbeddingModel:
 
 @dataclass
 class SimpleHashEmbeddingModel:
-    """Deterministic local fallback embedding model.
+    """确定性的本地 fallback embedding 模型。
 
-    This fallback is intentionally simple and is mainly for unit tests or offline
-    smoke checks where downloading embedding weights is not possible. It should
-    not be treated as a semantic retrieval model for final evaluation.
+    该 fallback 刻意保持简单，主要用于无法下载 embedding 权重时的单元测试或离线冒烟检查。
+    它不应被当作正式 evaluation 或 demo 的语义检索模型。
     """
 
     dimension: int = 384
 
     def encode(self, texts: Sequence[str]) -> np.ndarray:
-        """Convert texts into normalized character-hash vectors.
+        """将文本转换为归一化字符哈希向量。
 
-        Args:
-            texts: Text batch to encode.
+        参数：
+            texts: 待编码文本批次。
 
-        Returns:
-            Deterministic normalized vectors. Identical input text always maps to
-            the same vector within one Python process.
+        返回：
+            确定性的归一化向量。同一 Python 进程内，相同输入文本总是映射到相同向量。
         """
         vectors = np.zeros((len(texts), self.dimension), dtype="float32")
         for row_index, text in enumerate(texts):
@@ -97,19 +92,19 @@ class SimpleHashEmbeddingModel:
 
 
 def create_embedding_model(model_name: str, normalize_embeddings: bool = True) -> EmbeddingModel:
-    """Create the configured embedding model with a controlled local fallback.
+    """创建配置指定的 embedding 模型，并在失败时使用受控本地 fallback。
 
-    Args:
-        model_name: SentenceTransformer model name/path from configuration.
-        normalize_embeddings: Whether SentenceTransformer should normalize output.
+    参数：
+        model_name: 配置中的 SentenceTransformer 模型名或路径。
+        normalize_embeddings: SentenceTransformer 是否归一化输出向量。
 
-    Returns:
-        A real SentenceTransformer model if it loads successfully; otherwise a
-        deterministic hash model so tests and basic commands can still run.
+    返回：
+        优先返回成功加载的 SentenceTransformer 模型；否则返回确定性 hash 模型，
+        保证测试和基础命令仍可运行。
 
-    Notes:
-        The fallback keeps the code runnable in restricted environments, but it
-        should be reported as a risk if used for retrieval evaluation or demos.
+    说明：
+        fallback 能提高受限环境下的可运行性，但如果它被用于检索 evaluation 或 demo，
+        应在结果中明确说明这是风险。
     """
     try:
         return SentenceTransformerEmbeddingModel(
@@ -117,5 +112,5 @@ def create_embedding_model(model_name: str, normalize_embeddings: bool = True) -
             normalize_embeddings=normalize_embeddings,
         )
     except Exception as exc:
-        print(f"warning: failed to load embedding model '{model_name}', using SimpleHashEmbeddingModel: {exc}")
+        print(f"警告：加载 embedding 模型 {model_name!r} 失败，改用 SimpleHashEmbeddingModel：{exc}")
         return SimpleHashEmbeddingModel()

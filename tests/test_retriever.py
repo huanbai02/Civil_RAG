@@ -1,7 +1,6 @@
-"""Tests for FAISS vector store construction and retrieval behavior.
+"""测试 FAISS 向量库构建和检索行为。
 
-The tests use the deterministic hash embedding model so they can run without
-network access or external model downloads.
+测试使用确定性 hash embedding 模型，因此不依赖网络或外部模型下载。
 """
 from pathlib import Path
 
@@ -20,7 +19,7 @@ from src.retrieval.vectorstore import (
 
 
 def _build_test_manager(tmp_path: Path) -> FaissVectorStoreManager:
-    """Create a vector-store manager with local temporary persistence paths."""
+    """使用本地临时持久化路径创建向量库管理器。"""
     return FaissVectorStoreManager(
         VectorStoreConfig(
             index_path=tmp_path / "civil_code.faiss",
@@ -32,7 +31,7 @@ def _build_test_manager(tmp_path: Path) -> FaissVectorStoreManager:
 
 
 def test_vectorstore_build_search_save_and_load(tmp_path: Path):
-    """A small local index should build, retrieve, save, and reload correctly."""
+    """小型本地 index 应能正确构建、检索、保存和重新加载。"""
     articles = load_articles(Path("data/processed/civil_code_articles.json"))[:20]
     manager = _build_test_manager(tmp_path)
 
@@ -49,7 +48,7 @@ def test_vectorstore_build_search_save_and_load(tmp_path: Path):
 
 
 def test_query_expansion_and_phrase_boost_for_oral_contract():
-    """Oral-contract wording should receive transparent retrieval-only hints."""
+    """口头合同表述应获得透明的检索专用提示词。"""
     query = "口头约定的合同有效吗？"
     expanded_query = expand_query_for_embedding(query)
     phrases = query_phrases(query)
@@ -61,13 +60,13 @@ def test_query_expansion_and_phrase_boost_for_oral_contract():
 
 
 def test_article_retriever_rejects_invalid_inputs(tmp_path: Path):
-    """Invalid retrieval inputs should fail before reaching later RAG layers."""
+    """非法检索输入应在进入后续 RAG 层前失败。"""
     articles = load_articles(Path("data/processed/civil_code_articles.json"))[:5]
     manager = _build_test_manager(tmp_path)
     store = manager.build(articles)
     retriever = ArticleRetriever(store=store, manager=manager)
 
-    with pytest.raises(ValueError, match="must not be empty"):
+    with pytest.raises(ValueError, match="不能为空"):
         retriever.retrieve("   ", top_k=3)
-    with pytest.raises(ValueError, match="positive integer"):
+    with pytest.raises(ValueError, match="正整数"):
         retriever.retrieve("合同", top_k=0)

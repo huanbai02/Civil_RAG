@@ -1,9 +1,7 @@
-"""High-level retriever API for Civil Code article search.
+"""民法典法条检索的高层 API。
 
-This retrieval-layer module turns the lower-level FAISS manager into a simple
-query interface for future RAG strategies and demo code. It returns typed
-retrieved articles only; it does not build prompts, call LLMs, or interpret legal
-outcomes.
+本检索层模块把较底层的 FAISS manager 封装成简单查询接口，供 RAG 策略和 demo 调用。
+模块只返回类型明确的检索法条，不构建 prompt、不调用 LLM，也不解释法律结果。
 """
 from __future__ import annotations
 
@@ -20,7 +18,7 @@ from .vectorstore import FaissVectorStore, FaissVectorStoreManager, VectorStoreC
 
 @dataclass
 class RetrieverResult:
-    """Structured payload returned by one retrieval call."""
+    """一次检索调用返回的结构化结果。"""
 
     query: str
     top_k: int
@@ -28,38 +26,37 @@ class RetrieverResult:
 
 
 class ArticleRetriever:
-    """Query-facing retriever backed by a loaded FAISS vector store."""
+    """面向查询的检索器，底层使用已加载的 FAISS 向量库。"""
 
     def __init__(self, store: FaissVectorStore, manager: FaissVectorStoreManager) -> None:
-        """Store vector-store dependencies needed for future search calls.
+        """保存后续检索所需的向量库依赖。
 
-        Args:
-            store: Loaded FAISS index and ordered article records.
-            manager: Manager that owns embedding and reranking behavior.
+        参数：
+            store: 已加载的 FAISS index 和有序法条记录。
+            manager: 负责 embedding 和重排行为的管理器。
         """
         self.store = store
         self.manager = manager
 
     def retrieve(self, query: str, top_k: int = 5) -> RetrieverResult:
-        """Retrieve top-k Civil Code articles for a user question.
+        """根据用户问题检索 top-k 民法典法条。
 
-        Args:
-            query: User question or search phrase.
-            top_k: Number of article-level results to return.
+        参数：
+            query: 用户问题或检索短语。
+            top_k: 返回的法条级结果数量。
 
-        Returns:
-            A typed retrieval payload containing the original query and ranked
-            article evidence. Empty queries are rejected by validation here so
-            later RAG layers do not receive ambiguous retrieval state.
+        返回：
+            包含原始问题和排序后法条证据的检索结果。空问题会在这里被拒绝，
+            避免后续 RAG 层收到语义不明确的检索状态。
 
-        Raises:
-            ValueError: If query is empty or top_k is not positive.
+        异常：
+            ValueError: query 为空，或 top_k 不是正整数。
         """
         normalized_query = query.strip()
         if not normalized_query:
-            raise ValueError("Retrieval query must not be empty.")
+            raise ValueError("检索问题不能为空。")
         if top_k <= 0:
-            raise ValueError("top_k must be a positive integer.")
+            raise ValueError("top_k 必须是正整数。")
 
         search_results = self.manager.search(self.store, query=normalized_query, top_k=top_k)
         retrieved_articles = [result.to_retrieved_article() for result in search_results]
@@ -75,19 +72,19 @@ def load_default_retriever(
     articles_path: Optional[Path] = None,
     metadata_path: Optional[Path] = None,
 ) -> ArticleRetriever:
-    """Load the project-configured retriever from persisted files.
+    """从持久化文件加载项目默认检索器。
 
-    Args:
-        index_path: Optional override for the FAISS index path.
-        articles_path: Optional override for processed article JSON.
-        metadata_path: Optional override for vector-store metadata JSON.
+    参数：
+        index_path: 可选的 FAISS index 路径覆盖值。
+        articles_path: 可选的向量库法条 JSON 路径覆盖值。
+        metadata_path: 可选的向量库元数据 JSON 路径覆盖值。
 
-    Returns:
-        An ``ArticleRetriever`` ready for query-time retrieval.
+    返回：
+        可直接用于查询的 ``ArticleRetriever``。
 
-    Notes:
-        Missing or corrupt persisted files should fail fast. Retrieval without a
-        matching index/article pair would risk returning unsupported citations.
+    说明：
+        缺失或损坏的持久化文件应快速失败。没有匹配的 index / article pair 时继续检索，
+        会带来返回无依据引用的风险。
     """
     settings = get_settings()
     resolved_articles_path = articles_path or settings.resolve_path(f"{settings.paths.vectorstore_dir}/civil_code_articles.json")
