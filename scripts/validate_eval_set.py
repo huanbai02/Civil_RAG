@@ -1,8 +1,7 @@
-"""Validate the Civil Code evaluation question set.
+"""校验民法典 evaluation question set。
 
-This script checks JSON structure, question IDs, duplicate questions, scenario and
-difficulty distributions, and whether gold article numbers exist in the parsed
-Civil Code article data.
+脚本检查 JSON 结构、问题 ID 连续性、重复问题、场景和难度分布，以及 gold articles
+是否存在于已解析的民法典法条数据中。
 """
 from __future__ import annotations
 
@@ -21,29 +20,29 @@ REQUIRED_FIELDS = ["question_id", "question", "scenario", "gold_articles", "diff
 
 
 def load_json(path: Path) -> Any:
-    """Load JSON from a UTF-8 encoded file."""
+    """从 UTF-8 JSON 文件读取数据。"""
     with path.open("r", encoding="utf-8") as file:
         return json.load(file)
 
 
 def validate_eval_set(eval_path: Path, articles_path: Path, expected_count: int = 100) -> tuple[list[str], dict[str, Any]]:
-    """Validate an evaluation set against parsed Civil Code article numbers.
+    """根据已解析法条校验 evaluation set。
 
     Args:
-        eval_path: Path to the evaluation question JSON file.
-        articles_path: Path to parsed Civil Code article JSON.
-        expected_count: Expected number of evaluation samples.
+        eval_path: evaluation question JSON 文件路径。
+        articles_path: 已解析民法典法条 JSON 文件路径。
+        expected_count: 期望的评估样本数量。
 
     Returns:
-        A tuple of ``(errors, summary)``. ``errors`` is empty when validation
-        succeeds. ``summary`` contains distributions and aggregate counts.
+        ``(errors, summary)`` 元组。``errors`` 为空表示校验通过；``summary``
+        包含场景分布、难度分布和聚合计数。
     """
     errors: list[str] = []
     if not articles_path.exists():
-        errors.append(f"Article data not found: {articles_path}. Run python scripts/01_preprocess.py first.")
+        errors.append(f"未找到法条数据：{articles_path}。请先运行 python scripts/01_preprocess.py。")
         return errors, {}
     if not eval_path.exists():
-        errors.append(f"Evaluation set not found: {eval_path}")
+        errors.append(f"未找到 evaluation set：{eval_path}")
         return errors, {}
 
     articles = load_json(articles_path)
@@ -51,21 +50,21 @@ def validate_eval_set(eval_path: Path, articles_path: Path, expected_count: int 
     questions = load_json(eval_path)
 
     if not isinstance(questions, list):
-        errors.append("Evaluation set must be a JSON list.")
+        errors.append("evaluation set 必须是 JSON list。")
         return errors, {}
 
     if len(questions) != expected_count:
-        errors.append(f"Expected {expected_count} questions, found {len(questions)}.")
+        errors.append(f"期望 {expected_count} 条问题，实际发现 {len(questions)} 条。")
 
     expected_ids = [f"q{i:03d}" for i in range(1, len(questions) + 1)]
     actual_ids = [item.get("question_id") for item in questions if isinstance(item, dict)]
     if actual_ids != expected_ids:
-        errors.append("question_id values are not continuous from q001 to q100.")
+        errors.append("question_id 必须从 q001 开始连续递增。")
 
     question_texts = [item.get("question") for item in questions if isinstance(item, dict)]
     duplicate_questions = sorted([question for question, count in Counter(question_texts).items() if count > 1])
     if duplicate_questions:
-        errors.append(f"Duplicate question text found: {duplicate_questions}")
+        errors.append(f"发现重复问题文本：{duplicate_questions}")
 
     scenario_counter: Counter[str] = Counter()
     difficulty_counter: Counter[str] = Counter()
@@ -75,12 +74,12 @@ def validate_eval_set(eval_path: Path, articles_path: Path, expected_count: int 
 
     for index, item in enumerate(questions, start=1):
         if not isinstance(item, dict):
-            errors.append(f"Item {index} is not an object.")
+            errors.append(f"第 {index} 项不是 object。")
             continue
         question_id = item.get("question_id", f"#{index}")
         missing_fields = [field for field in REQUIRED_FIELDS if field not in item]
         if missing_fields:
-            errors.append(f"{question_id}: missing fields {missing_fields}")
+            errors.append(f"{question_id}: 缺少字段 {missing_fields}")
             continue
 
         scenario = item["scenario"]
@@ -90,29 +89,29 @@ def validate_eval_set(eval_path: Path, articles_path: Path, expected_count: int 
         difficulty_counter[difficulty] += 1
 
         if difficulty not in ALLOWED_DIFFICULTIES:
-            errors.append(f"{question_id}: invalid difficulty {difficulty!r}")
+            errors.append(f"{question_id}: 非法 difficulty {difficulty!r}")
         if not isinstance(gold_articles, list):
-            errors.append(f"{question_id}: gold_articles must be a list")
+            errors.append(f"{question_id}: gold_articles 必须是 list")
             continue
         if len(gold_articles) > 4:
-            errors.append(f"{question_id}: gold_articles has more than 4 entries")
+            errors.append(f"{question_id}: gold_articles 超过 4 个")
         if len(gold_articles) >= 2:
             multi_gold_count += 1
 
         if scenario == "超出范围":
             out_of_scope_count += 1
             if gold_articles:
-                errors.append(f"{question_id}: out-of-scope question must have empty gold_articles")
+                errors.append(f"{question_id}: 超出范围问题的 gold_articles 必须为空")
         else:
             if not gold_articles:
-                errors.append(f"{question_id}: non-out-of-scope question must have at least one gold article")
+                errors.append(f"{question_id}: 非超出范围问题至少需要一个 gold article")
 
         for article_number in gold_articles:
             if article_number not in article_numbers:
                 invalid_gold_articles.append((question_id, article_number))
 
     if invalid_gold_articles:
-        errors.append(f"Invalid gold_articles not found in parsed Civil Code data: {invalid_gold_articles}")
+        errors.append(f"以下 gold_articles 不存在于已解析民法典数据中：{invalid_gold_articles}")
 
     summary = {
         "eval_path": str(eval_path),
@@ -130,65 +129,65 @@ def validate_eval_set(eval_path: Path, articles_path: Path, expected_count: int 
 
 
 def write_summary(summary_path: Path, errors: list[str], summary: dict[str, Any]) -> None:
-    """Write a Markdown validation summary."""
+    """写入 Markdown 格式的 evaluation set 校验摘要。"""
     summary_path.parent.mkdir(parents=True, exist_ok=True)
     lines = [
-        "# Evaluation Set Summary",
+        "# Evaluation Set 校验摘要",
         "",
-        "## Validation result",
+        "## 校验结果",
         "",
-        "PASS" if not errors else "FAIL",
+        "通过" if not errors else "失败",
         "",
-        "## Basic counts",
+        "## 基础统计",
         "",
-        f"- Evaluation file: `{summary.get('eval_path', '')}`",
-        f"- Article file: `{summary.get('articles_path', '')}`",
-        f"- Question count: {summary.get('question_count', 0)}",
-        f"- Parsed Civil Code article count: {summary.get('article_count', 0)}",
-        f"- Questions with multiple gold articles: {summary.get('multi_gold_count', 0)}",
-        f"- Out-of-scope questions: {summary.get('out_of_scope_count', 0)}",
-        f"- Duplicate questions: {summary.get('duplicate_question_count', 0)}",
-        f"- Invalid gold articles: {summary.get('invalid_gold_count', 0)}",
+        f"- Evaluation 文件：`{summary.get('eval_path', '')}`",
+        f"- 法条文件：`{summary.get('articles_path', '')}`",
+        f"- 问题数量：{summary.get('question_count', 0)}",
+        f"- 已解析民法典法条数量：{summary.get('article_count', 0)}",
+        f"- 多 gold articles 问题数量：{summary.get('multi_gold_count', 0)}",
+        f"- 超出范围问题数量：{summary.get('out_of_scope_count', 0)}",
+        f"- 重复问题数量：{summary.get('duplicate_question_count', 0)}",
+        f"- 非法 gold articles 数量：{summary.get('invalid_gold_count', 0)}",
         "",
-        "## Scenario distribution",
+        "## 场景分布",
         "",
     ]
     for scenario, count in summary.get("scenario_counts", {}).items():
         lines.append(f"- {scenario}: {count}")
-    lines.extend(["", "## Difficulty distribution", ""])
+    lines.extend(["", "## 难度分布", ""])
     for difficulty, count in summary.get("difficulty_counts", {}).items():
         lines.append(f"- {difficulty}: {count}")
-    lines.extend(["", "## Errors", ""])
+    lines.extend(["", "## 错误列表", ""])
     if errors:
         lines.extend(f"- {error}" for error in errors)
     else:
-        lines.append("- None")
+        lines.append("- 无")
     summary_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def parse_args() -> argparse.Namespace:
-    """Parse command-line arguments."""
-    parser = argparse.ArgumentParser(description="Validate Civil Code evaluation question set.")
-    parser.add_argument("--eval-path", type=Path, default=DEFAULT_EVAL_PATH)
-    parser.add_argument("--articles-path", type=Path, default=DEFAULT_ARTICLES_PATH)
-    parser.add_argument("--summary-path", type=Path, default=DEFAULT_SUMMARY_PATH)
-    parser.add_argument("--expected-count", type=int, default=100)
+    """解析命令行参数。"""
+    parser = argparse.ArgumentParser(description="校验民法典 evaluation question set。")
+    parser.add_argument("--eval-path", type=Path, default=DEFAULT_EVAL_PATH, help="evaluation question JSON 文件路径。")
+    parser.add_argument("--articles-path", type=Path, default=DEFAULT_ARTICLES_PATH, help="已解析民法典法条 JSON 文件路径。")
+    parser.add_argument("--summary-path", type=Path, default=DEFAULT_SUMMARY_PATH, help="Markdown 校验摘要输出路径。")
+    parser.add_argument("--expected-count", type=int, default=100, help="期望的 evaluation 样本数量。")
     return parser.parse_args()
 
 
 def main() -> None:
-    """Validate the evaluation set and write a summary report."""
+    """校验 evaluation set 并写入摘要报告。"""
     args = parse_args()
     errors, summary = validate_eval_set(args.eval_path, args.articles_path, args.expected_count)
     write_summary(args.summary_path, errors, summary)
 
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     if errors:
-        print("Validation errors:")
+        print("校验错误：")
         for error in errors:
             print(f"- {error}")
         raise SystemExit(1)
-    print(f"Validation passed. Summary written to {args.summary_path}")
+    print(f"校验通过。摘要已写入：{args.summary_path}")
 
 
 if __name__ == "__main__":

@@ -1,9 +1,8 @@
-"""Command-line interface for running one Civil Code question.
+"""单条民法典问题运行入口。
 
-In stage 4 this script supports the three coursework strategies: prompt-only,
-Basic RAG, and Structured RAG. It keeps side effects explicit: RAG strategies
-load the vector store, all strategies call the configured LLM client, and results
-are printed to the terminal for quick debugging.
+脚本支持 prompt_only、basic_rag 和 structured_rag 三种策略。RAG 策略会加载
+本地向量库，所有策略都会调用当前配置的 LLM client，并将结果打印到终端，
+用于快速检查检索、生成和展示格式。
 """
 from __future__ import annotations
 
@@ -11,8 +10,7 @@ import argparse
 import sys
 from pathlib import Path
 
-# Allow direct execution via ``python scripts/03_run_single_query.py`` from the
-# project root without installing the project as a package.
+# 支持在项目根目录直接运行 `python scripts/03_run_single_query.py`，无需先安装为 Python 包。
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -27,25 +25,25 @@ VALID_STRATEGIES = ["prompt_only", "basic_rag", "structured_rag"]
 
 
 def build_arg_parser() -> argparse.ArgumentParser:
-    """Create CLI arguments for the single-query strategy runner."""
-    parser = argparse.ArgumentParser(description="Run one Civil Code question with a selected strategy.")
-    parser.add_argument("--question", type=str, required=True, help="User question to answer.")
+    """创建单条问题运行脚本的命令行参数。"""
+    parser = argparse.ArgumentParser(description="使用指定策略运行一个民法典问题。")
+    parser.add_argument("--question", type=str, required=True, help="需要回答的用户问题。")
     parser.add_argument(
         "--strategy",
         type=str,
         default="structured_rag",
         choices=VALID_STRATEGIES,
-        help="Modelling strategy to run.",
+        help="要运行的策略名称。",
     )
-    parser.add_argument("--top-k", type=int, default=None, help="Override the number of retrieved articles.")
-    parser.add_argument("--index", type=Path, default=None, help="Optional custom FAISS index path.")
-    parser.add_argument("--articles", type=Path, default=None, help="Optional custom index-aligned article JSON path.")
-    parser.add_argument("--metadata", type=Path, default=None, help="Optional custom vector-store metadata path.")
+    parser.add_argument("--top-k", type=int, default=None, help="覆盖配置中的检索法条数量。")
+    parser.add_argument("--index", type=Path, default=None, help="可选的 FAISS index 路径。")
+    parser.add_argument("--articles", type=Path, default=None, help="可选的向量库法条 JSON 路径。")
+    parser.add_argument("--metadata", type=Path, default=None, help="可选的向量库元数据路径。")
     return parser
 
 
 def main() -> None:
-    """Resolve configured components, run the selected strategy, and print output."""
+    """解析配置和组件，运行指定策略，并将结果打印到终端。"""
     args = build_arg_parser().parse_args()
     settings = get_settings()
     top_k = args.top_k or settings.retrieval.top_k
@@ -61,17 +59,17 @@ def main() -> None:
     strategy = create_strategy(args.strategy, llm_client=llm_client, retriever=retriever)
     answer = strategy.run(args.question, top_k=top_k)
 
-    print(f"question={answer.question}")
-    print(f"strategy={answer.strategy}")
-    print(f"model={answer.model_name}")
-    print(f"latency_ms={answer.latency_ms:.2f}" if answer.latency_ms is not None else "latency_ms=")
-    print("\n=== Answer ===")
+    print(f"问题={answer.question}")
+    print(f"策略={answer.strategy}")
+    print(f"模型={answer.model_name}")
+    print(f"延迟毫秒={answer.latency_ms:.2f}" if answer.latency_ms is not None else "延迟毫秒=")
+    print("\n=== 回答 ===")
     print(answer.answer_text)
 
     if answer.retrieved_articles:
-        print("\n=== Retrieved Articles ===")
+        print("\n=== 检索到的民法典条文 ===")
         for index, article in enumerate(answer.retrieved_articles, start=1):
-            print(f"[{index}] {article.article_number} score={article.score:.4f} book={article.book} chapter={article.chapter}")
+            print(f"[{index}] {article.article_number} 相关度分数={article.score:.4f} 编={article.book} 章={article.chapter}")
             print(article.article_text[:240].replace("\n", " "))
             print("-" * 80)
 

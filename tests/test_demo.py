@@ -1,8 +1,10 @@
-"""Tests for demo formatting helpers and app construction."""
+"""验证 demo 文案、格式化辅助函数和应用构建。"""
 
 from app.demo import (
     EXAMPLE_QUESTIONS,
+    STRATEGY_LABELS,
     build_demo,
+    format_latency_summary,
     format_retrieved_articles_markdown,
     get_comparison_evidence_articles,
 )
@@ -10,7 +12,7 @@ from src.schemas import RetrievedArticle, StructuredAnswer
 
 
 def test_format_retrieved_articles_markdown_includes_article_numbers():
-    """Demo retrieval display should expose article number and score."""
+    """检索证据面板应展示法条编号、分数和法条正文。"""
     article = RetrievedArticle(
         article_id="article_0469",
         article_number="第四百六十九条",
@@ -25,20 +27,47 @@ def test_format_retrieved_articles_markdown_includes_article_numbers():
     markdown = format_retrieved_articles_markdown([article])
 
     assert "第四百六十九条" in markdown
-    assert "score=1.0860" in markdown
+    assert "相关度分数=1.0860" in markdown
     assert "口头形式" in markdown
 
 
-def test_build_demo_returns_gradio_blocks_without_launching_server():
-    """App construction should be importable and not launch a server in tests."""
+def test_format_latency_summary_uses_chinese_labels():
+    """状态栏应使用中文标签展示策略、模型和延迟。"""
+    answer = StructuredAnswer(
+        question="口头约定的合同有效吗？",
+        strategy="structured_rag",
+        answer_text="回答",
+        model_name="demo-model",
+        latency_ms=12.3,
+    )
+
+    summary = format_latency_summary(answer)
+
+    assert "策略=structured_rag" in summary
+    assert "模型=demo-model" in summary
+    assert "延迟=12.30 ms" in summary
+    assert "strategy=" not in summary
+    assert "latency=" not in summary
+
+
+def test_build_demo_uses_chinese_tabs_and_labels_without_launching_server():
+    """Demo 构建应可导入，且主要页面文案为中文。"""
     demo = build_demo()
+    config_text = str(demo.config)
 
     assert demo is not None
     assert "口头约定的合同有效吗？" in EXAMPLE_QUESTIONS
+    assert STRATEGY_LABELS["prompt_only"] == "Prompt-only 基线"
+    assert "单策略问答" in config_text
+    assert "三策略对比" in config_text
+    assert "检索到的民法典条文" in config_text
+    assert "Single Strategy Demo" not in config_text
+    assert "Strategy Comparison Demo" not in config_text
+    assert "Retrieved Civil Code Articles" not in config_text
 
 
 def test_get_comparison_evidence_articles_prefers_structured_rag_once():
-    """Comparison demo should show one evidence panel instead of duplicate columns."""
+    """策略对比页只展示一组证据，并优先使用 Structured RAG 的检索结果。"""
     basic_article = RetrievedArticle(
         article_id="article_0135",
         article_number="第一百三十五条",

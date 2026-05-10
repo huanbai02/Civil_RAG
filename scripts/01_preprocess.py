@@ -1,15 +1,14 @@
-"""Command-line wrapper for Civil Code preprocessing.
+"""民法典预处理命令行入口。
 
-The real implementation lives in ``src.data.preprocess_civil_code``. This file
-keeps the user-facing command required by the coursework brief stable.
+核心实现位于 ``src.data.preprocess_civil_code``。本文件只保留稳定的用户命令入口，
+便于 README、测试和 demo 文档统一引用。
 """
 from __future__ import annotations
 
 import sys
 from pathlib import Path
 
-# Allow direct execution via ``python scripts/01_preprocess.py`` from the project
-# root without requiring package installation.
+# 支持在项目根目录直接运行 `python scripts/01_preprocess.py`，无需先安装为 Python 包。
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
