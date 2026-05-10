@@ -13,7 +13,7 @@ def test_readme_contains_required_stage_commands_and_boundaries():
         "python scripts/04_run_evaluation.py",
         "python app/demo.py",
         "This system only retrieves and explains Civil Code articles",
-        "Development-stage external API is only used as a temporary generator",
+        "开发阶段可以临时接入外部 API 作为生成模型",
     ]
     for snippet in required_snippets:
         assert snippet in readme
