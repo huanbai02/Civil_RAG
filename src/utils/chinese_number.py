@@ -1,4 +1,4 @@
-"""Utilities for converting Chinese legal article numerals to integers."""
+"""中文法条编号和中文数字转换工具。"""
 from __future__ import annotations
 
 from typing import Optional
@@ -28,7 +28,7 @@ UNIT_MAP = {
 
 
 def chinese_numeral_to_int(text: str) -> Optional[int]:
-    """Convert Chinese numerals such as '四百六十九' or '一千二百六十' to int."""
+    """将“四百六十九”“一千二百六十”等中文数字转换为整数。"""
     if not text:
         return None
     text = text.strip()
@@ -63,5 +63,5 @@ def chinese_numeral_to_int(text: str) -> Optional[int]:
 
 
 def normalize_article_number(raw: str) -> str:
-    """Normalize an article label to its compact form without trailing punctuation."""
+    """规范化法条编号标签，去除首尾空白和末尾标点。"""
     return raw.strip().rstrip("。．.；;、")

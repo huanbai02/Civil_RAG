@@ -1,1 +1,1 @@
-"""Utility helpers for civil_code_rag preprocessing and parsing."""
+"""Civil_RAG 预处理和解析阶段使用的通用工具。"""

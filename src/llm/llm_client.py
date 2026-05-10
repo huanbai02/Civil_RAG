@@ -1,8 +1,7 @@
-"""LLM client abstractions for chat and responses-style model APIs.
+"""聊天模型和 Responses 风格模型 API 的 LLM client 抽象。
 
-This module owns model API calls for generation. It constructs requests from
-typed messages, parses assistant responses, and records latency. It does not
-perform retrieval, build prompts, or decide legal answer content.
+本模块负责生成阶段的模型 API 调用：根据类型明确的消息构造请求、解析助手回答，
+并记录调用延迟。本模块不执行检索、不构建 prompt，也不决定法律回答内容。
 """
 from __future__ import annotations
 
@@ -18,22 +17,22 @@ from src.config import get_settings
 
 @dataclass
 class LLMMessage:
-    """One chat message sent to a model API."""
+    """发送给模型 API 的一条聊天消息。"""
 
     role: str
     content: str
 
     def to_dict(self) -> dict:
-        """Convert the message into the JSON format expected by chat APIs."""
+        """转换为 chat API 期望的 JSON 消息格式。"""
         return {"role": self.role, "content": self.content}
 
 
 @dataclass
 class LLMClientConfig:
-    """Runtime configuration for the LLM client.
+    """LLM client 的运行时配置。
 
-    The actual API key value may be supplied directly for tests, but production
-    code should usually pass only the environment variable name through Settings.
+    测试中可以直接传入 API key；正式运行时通常只应通过 Settings 传入环境变量名，
+    再由本模块从环境变量读取真实密钥，避免把敏感信息写入配置文件或代码。
     """
 
     provider: str
@@ -47,7 +46,7 @@ class LLMClientConfig:
 
 @dataclass
 class LLMResponse:
-    """Parsed model response returned by the LLM client."""
+    """LLM client 解析后的模型响应。"""
 
     content: str
     model_name: str
@@ -56,10 +55,10 @@ class LLMResponse:
 
 
 class LLMClient:
-    """Small model client supporting chat-completions and responses endpoints."""
+    """支持 chat-completions 和 responses endpoint 的轻量模型客户端。"""
 
     def __init__(self, config: LLMClientConfig) -> None:
-        """Store client configuration and validate required endpoint fields."""
+        """保存客户端配置，并校验调用模型所需的 endpoint 字段。"""
         if not config.base_url:
             raise ValueError("LLM base_url must be configured before calling the model.")
         if not config.model_name:
@@ -67,17 +66,16 @@ class LLMClient:
         self.config = config
 
     def chat(self, messages: Sequence[LLMMessage]) -> LLMResponse:
-        """Send messages and return assistant content.
+        """发送模型消息并返回助手回答。
 
-        Args:
-            messages: Ordered model messages, usually system then user.
+        参数：
+            messages: 有序模型消息，通常依次为 system 和 user。
 
-        Returns:
-            Parsed response content with model name and latency.
+        返回：
+            包含回答文本、模型名称和延迟的解析后响应。
 
-        Raises:
-            RuntimeError: If the HTTP request fails or the response schema lacks
-                assistant text.
+        异常：
+            RuntimeError: HTTP 请求失败，或响应结构中缺少助手文本。
         """
         request_url, request_body = self._build_request(messages)
         start_time = time.perf_counter()
@@ -108,7 +106,7 @@ class LLMClient:
         )
 
     def _build_request(self, messages: Sequence[LLMMessage]) -> tuple[str, dict]:
-        """Build provider-specific request URL and JSON payload."""
+        """根据 provider 构建请求 URL 和 JSON payload。"""
         provider = self.config.provider.lower()
         if provider == "gpt_responses":
             return self._responses_url(), {
@@ -125,7 +123,7 @@ class LLMClient:
         }
 
     def _extract_content(self, payload: dict) -> str:
-        """Extract assistant content from supported provider response shapes."""
+        """从已支持的 provider 响应结构中抽取助手文本。"""
         provider = self.config.provider.lower()
         try:
             if provider == "gpt_responses":
@@ -135,25 +133,25 @@ class LLMClient:
             raise RuntimeError(f"LLM response missing assistant content: {payload}") from exc
 
     def _chat_completions_url(self) -> str:
-        """Return the normalized chat completions endpoint URL."""
+        """返回规范化后的 chat completions endpoint URL。"""
         base_url = self.config.base_url.rstrip("/")
         if base_url.endswith("/chat/completions"):
             return base_url
         return f"{base_url}/chat/completions"
 
     def _responses_url(self) -> str:
-        """Return the normalized responses endpoint URL."""
+        """返回规范化后的 responses endpoint URL。"""
         base_url = self.config.base_url.rstrip("/")
         if base_url.endswith("/responses"):
             return base_url
         return f"{base_url}/responses"
 
     def _messages_to_responses_input(self, messages: Sequence[LLMMessage]) -> str:
-        """Flatten chat messages into a readable Responses API input string."""
+        """将聊天消息展开为 Responses API 可读的输入字符串。"""
         return "\n\n".join(f"{message.role}: {message.content}" for message in messages)
 
     def _headers(self) -> dict:
-        """Build HTTP headers without exposing the API key in logs or config files."""
+        """构造 HTTP headers，避免在日志或配置文件中暴露 API key。"""
         headers = {"Content-Type": "application/json"}
         if self.config.api_key:
             headers["Authorization"] = f"Bearer {self.config.api_key}"
@@ -161,16 +159,16 @@ class LLMClient:
 
 
 def extract_responses_text(payload: dict) -> str:
-    """Extract text from common Responses API payload shapes.
+    """从常见 Responses API payload 结构中抽取文本。
 
-    Args:
-        payload: JSON response from a responses-style endpoint.
+    参数：
+        payload: responses 风格 endpoint 返回的 JSON 响应。
 
-    Returns:
-        Assistant text.
+    返回：
+        助手文本。
 
-    Raises:
-        KeyError: If no supported text field exists.
+    异常：
+        KeyError: 响应中不存在已支持的文本字段。
     """
     if payload.get("output_text"):
         return payload["output_text"]
@@ -183,7 +181,7 @@ def extract_responses_text(payload: dict) -> str:
 
 
 def create_llm_client_from_settings() -> LLMClient:
-    """Create the configured LLM client from Settings and environment variables."""
+    """根据 Settings 和环境变量创建配置好的 LLM client。"""
     settings = get_settings()
     api_key = os.getenv(settings.llm.api_key_env) if settings.llm.api_key_env else None
     return LLMClient(

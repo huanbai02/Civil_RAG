@@ -1,8 +1,7 @@
-"""Configuration loading helpers for civil_code_rag.
+"""Civil_RAG 的配置加载工具。
 
-This configuration module is responsible for merging YAML files and environment
-variables into a typed Settings object. It does not create application objects,
-open vector stores, or call model APIs.
+本模块负责将 YAML 配置文件和环境变量合并为类型明确的 Settings 对象。
+本模块不创建应用对象、不打开向量库，也不调用模型 API。
 """
 from __future__ import annotations
 
@@ -23,7 +22,7 @@ DOTENV_PATH = PROJECT_ROOT / ".env"
 
 
 class ProjectSettings(BaseModel):
-    """Static project metadata used in docs, logs, and UI labels."""
+    """文档、日志和 UI 标签中使用的项目静态元信息。"""
 
     name: str = "civil_code_rag"
     title_zh: str
@@ -32,7 +31,7 @@ class ProjectSettings(BaseModel):
 
 
 class PathSettings(BaseModel):
-    """Relative project paths for data, outputs, and generated artifacts."""
+    """数据、输出和生成文件使用的项目相对路径。"""
 
     docs_dir: str = "docs"
     raw_data_dir: str = "data/raw"
@@ -45,7 +44,7 @@ class PathSettings(BaseModel):
 
 
 class PreprocessSettings(BaseModel):
-    """Input and output paths for Civil Code preprocessing."""
+    """民法典预处理阶段的输入和输出路径。"""
 
     source_docx: str
     source_pdf: str
@@ -54,7 +53,7 @@ class PreprocessSettings(BaseModel):
 
 
 class RetrievalSettings(BaseModel):
-    """Embedding and vector-store settings for article retrieval."""
+    """法条检索使用的 embedding 和向量库配置。"""
 
     top_k: int = 5
     vectorstore_type: str = "faiss"
@@ -64,7 +63,7 @@ class RetrievalSettings(BaseModel):
 
 
 class LLMSettings(BaseModel):
-    """Non-secret LLM client settings plus the environment key name for secrets."""
+    """非敏感 LLM client 配置，以及用于读取密钥的环境变量名。"""
 
     provider: str = "openai-compatible"
     model_name: str = ""
@@ -76,7 +75,7 @@ class LLMSettings(BaseModel):
 
 
 class RAGSettings(BaseModel):
-    """Prompt and answer-format settings used by RAG strategies."""
+    """RAG 策略使用的 prompt 和回答格式配置。"""
 
     strategy: str = "structured_rag"
     answer_language: str = "zh"
@@ -87,7 +86,7 @@ class RAGSettings(BaseModel):
 
 
 class EvaluationSettings(BaseModel):
-    """Evaluation input and output locations for later pipeline stages."""
+    """Evaluation 阶段的输入和输出位置。"""
 
     sample_size: int = 10
     eval_questions_path: str = "data/evaluation/eval_questions.json"
@@ -96,7 +95,7 @@ class EvaluationSettings(BaseModel):
 
 
 class AppSettings(BaseModel):
-    """Simple demo application host and port settings."""
+    """Gradio demo 应用的主机、端口和分享配置。"""
 
     host: str = "0.0.0.0"
     port: int = 7860
@@ -105,7 +104,7 @@ class AppSettings(BaseModel):
 
 
 class LoggingSettings(BaseModel):
-    """Logging settings shared by command-line and later demo code."""
+    """命令行脚本和 demo 共享的日志配置。"""
 
     model_config = ConfigDict(populate_by_name=True)
 
@@ -114,7 +113,7 @@ class LoggingSettings(BaseModel):
 
 
 class Settings(BaseModel):
-    """Root typed settings object consumed by project modules."""
+    """项目模块统一读取的根配置对象。"""
 
     model_config = ConfigDict(extra="ignore")
 
@@ -129,25 +128,25 @@ class Settings(BaseModel):
     logging: LoggingSettings = Field(default_factory=LoggingSettings)
 
     def resolve_path(self, relative_path: str) -> Path:
-        """Resolve a project-relative path against the repository root."""
+        """将项目相对路径解析为基于仓库根目录的绝对路径。"""
         return (PROJECT_ROOT / relative_path).resolve()
 
 
 class SettingsLoader:
-    """Load and merge YAML config files with local environment overrides."""
+    """加载并合并 YAML 配置文件和本地环境变量覆盖值。"""
 
     def __init__(self, config_name: Optional[str] = None) -> None:
-        """Create a loader for a named config overlay.
+        """创建指定配置 overlay 的加载器。
 
-        Args:
-            config_name: Optional config overlay name, such as ``dev`` or ``lab``.
-                When omitted, ``CIVIL_CODE_RAG_CONFIG_NAME`` or ``default`` is used.
+        参数：
+            config_name: 可选配置 overlay 名称，例如 ``dev`` 或 ``lab``。
+                省略时使用 ``CIVIL_CODE_RAG_CONFIG_NAME``，仍未设置则使用 ``default``。
         """
         load_dotenv_file(DOTENV_PATH)
         self.config_name = config_name or os.getenv("CIVIL_CODE_RAG_CONFIG_NAME", "default")
 
     def load(self) -> Settings:
-        """Read YAML files, apply environment overrides, and validate settings."""
+        """读取 YAML、应用环境变量覆盖，并校验最终配置。"""
         merged: Dict[str, Any] = {}
         merged = self._deep_merge(merged, self._read_yaml(DEFAULT_CONFIG_PATH))
         if self.config_name != "default":
@@ -158,17 +157,17 @@ class SettingsLoader:
         return Settings.model_validate(merged)
 
     def _read_yaml(self, path: Path) -> Dict[str, Any]:
-        """Read one YAML mapping file, returning an empty mapping if absent."""
+        """读取单个 YAML mapping 文件；文件不存在时返回空 mapping。"""
         if not path.exists():
             return {}
         with path.open("r", encoding="utf-8") as file:
             data = yaml.safe_load(file) or {}
         if not isinstance(data, dict):
-            raise ValueError(f"Config file must contain a mapping: {path}")
+            raise ValueError(f"配置文件必须是 mapping：{path}")
         return data
 
     def _deep_merge(self, base: Dict[str, Any], override: Dict[str, Any]) -> Dict[str, Any]:
-        """Recursively merge ``override`` into ``base`` without mutating inputs."""
+        """递归合并 ``override`` 到 ``base``，且不修改输入对象。"""
         result = dict(base)
         for key, value in override.items():
             if isinstance(value, dict) and isinstance(result.get(key), dict):
@@ -178,11 +177,10 @@ class SettingsLoader:
         return result
 
     def _apply_env_overrides(self, cfg: Dict[str, Any]) -> Dict[str, Any]:
-        """Apply supported environment variables to the merged config mapping.
+        """将支持的环境变量覆盖到已合并配置中。
 
-        Both project-prefixed names and shorter local names are supported because
-        the user's `.env` currently uses `LLM_*` variables. Secrets themselves are
-        never stored in Settings; only the variable name is stored.
+        同时支持项目名前缀变量和较短的本地变量名，因为当前 `.env` 常使用 `LLM_*` 变量。
+        Settings 中永远只保存密钥所在的环境变量名，不保存真实密钥值。
         """
         env_map = {
             ("llm", "provider"): first_env("CIVIL_CODE_RAG_LLM_PROVIDER", "LLM_PROVIDER"),
@@ -203,7 +201,7 @@ class SettingsLoader:
 
 
 def first_env(*names: str) -> Optional[str]:
-    """Return the first non-empty environment variable value from ``names``."""
+    """返回 names 中第一个非空环境变量值。"""
     for name in names:
         value = os.getenv(name)
         if value:
@@ -212,10 +210,10 @@ def first_env(*names: str) -> Optional[str]:
 
 
 def load_dotenv_file(path: Path = DOTENV_PATH) -> None:
-    """Load simple KEY=VALUE pairs from .env into process environment.
+    """从 .env 读取简单 KEY=VALUE 键值对并写入进程环境变量。
 
-    Existing environment variables are not overwritten. This keeps explicit shell
-    variables higher priority while allowing local development through `.env`.
+    已存在的环境变量不会被覆盖。这样可以保证显式 shell 环境变量优先，
+    同时仍支持通过本地 `.env` 进行开发配置。
     """
     if not path.exists():
         return
@@ -231,7 +229,7 @@ def load_dotenv_file(path: Path = DOTENV_PATH) -> None:
 
 @lru_cache(maxsize=1)
 def get_settings(config_name: Optional[str] = None) -> Settings:
-    """Return cached project settings for the current process."""
+    """返回当前进程缓存的项目配置。"""
     return SettingsLoader(config_name=config_name).load()
 
 
