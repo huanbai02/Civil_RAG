@@ -41,6 +41,7 @@ Civil_RAG 是一个面向《中华人民共和国民法典》的中文法律文�
 → 用户问题检索 top-k 法条
 → 策略 prompt 构建
 → LLM client 调用生成模型
+→ 引用校验 / 回答自检
 → 结构化回答
 → CLI / evaluation / Gradio demo
 ```
@@ -77,6 +78,7 @@ Civil_RAG 是一个面向《中华人民共和国民法典》的中文法律文�
 - 定义检索结果；
 - 定义结构化回答；
 - 定义 evaluation question 和 evaluation result；
+- 定义引用校验结果和回答自检结果；
 - 保证跨模块传递的数据结构稳定、可校验。
 
 ### 4.3 数据预处理层
@@ -127,6 +129,8 @@ Civil_RAG 是一个面向《中华人民共和国民法典》的中文法律文�
 - `src/rag/prompts.py`
 - `src/rag/prompt_builder.py`
 - `src/rag/strategies.py`
+- `src/rag/citation_verifier.py`
+- `src/rag/answer_checker.py`
 - `src/llm/llm_client.py`
 - `scripts/03_run_single_query.py`
 
@@ -136,7 +140,8 @@ Civil_RAG 是一个面向《中华人民共和国民法典》的中文法律文�
 - 将用户问题和检索法条格式化为模型消息；
 - 实现三种策略；
 - 通过统一 LLM client 调用模型服务；
-- 返回包含回答文本、检索法条、模型名和延迟的结构化结果。
+- 生成后执行确定性引用校验和回答自检；
+- 返回包含回答文本、检索法条、模型名、延迟和自检结果的结构化结果。
 
 ## 5. 三种策略设计
 
@@ -200,7 +205,35 @@ Civil_RAG 是一个面向《中华人民共和国民法典》的中文法律文�
 
 该 schema 用于预处理输出、向量库构建、检索结果转换和 evaluation 对齐。
 
-## 7. Evaluation 设计
+## 7. 运行时引用校验与回答自检
+
+相关文件：
+
+- `src/rag/citation_verifier.py`
+- `src/rag/answer_checker.py`
+- `src/rag/strategies.py`
+
+引用校验规则：
+
+- 从回答文本中抽取形如“第四百六十九条”的民法典法条编号；
+- 对照 `data/processed/civil_code_articles.json` 判断法条是否真实存在；
+- 对 Basic RAG 和 Structured RAG，进一步检查引用是否来自本次 `retrieved_articles`；
+- `invalid_citations` 表示民法典中不存在的法条；
+- `unsupported_citations` 表示民法典中存在、但未出现在本次检索上下文中的法条；
+- `supported_citations` 表示存在且来自本次检索上下文的法条；
+- Prompt-only 没有检索上下文，因此只检查 invalid citations，不强行计算 unsupported citations。
+
+回答自检规则：
+
+- Structured RAG 是否包含四个固定栏目；
+- 是否包含可识别免责声明；
+- 是否出现胜诉保证或确定性诉讼结果表达；
+- 是否出现正式法律意见表达；
+- 是否存在 invalid 或 unsupported citation。
+
+第一版只把自检结果作为 warning 附加到回答 payload 中，不自动重写模型回答，也不调用 LLM judge。
+
+## 8. Evaluation 设计
 
 相关文件：
 
@@ -221,7 +254,7 @@ Civil_RAG 是一个面向《中华人民共和国民法典》的中文法律文�
 
 评估指标是工程指标，不代表法律正确性或法律适用结论。
 
-## 8. Demo 设计
+## 9. Demo 设计
 
 相关文件：
 
@@ -234,6 +267,7 @@ Demo 目标：
 - 展示策略选择；
 - 展示检索到的法条；
 - 展示模型回答；
+- 展示引用校验和回答自检 warning；
 - 对比三种策略的输出差异；
 - 强调系统边界和免责声明。
 
@@ -243,7 +277,7 @@ Demo 依赖：
 - 正确配置的 `.env` 模型服务；
 - 可访问的本地或远程 LLM API。
 
-## 9. 当前实现状态
+## 10. 当前实现状态
 
 已实现：
 
@@ -255,11 +289,12 @@ Demo 依赖：
 - 统一 LLM client；
 - Prompt-only / Basic RAG / Structured RAG；
 - 单条问题 CLI；
+- 运行时引用校验和回答自检；
 - 批量 evaluation；
 - Gradio demo；
 - pytest 测试。
 
-## 10. 主要风险与后续工作
+## 11. 主要风险与后续工作
 
 - README、docs 和代码注释仍需继续中文化；
 - evaluation set 需要持续检查 gold articles 是否真实存在；

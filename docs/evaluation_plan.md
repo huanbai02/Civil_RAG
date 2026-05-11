@@ -88,12 +88,31 @@ Evaluation 用于检查三种策略在民法典问答任务中的工程表现，
 
 ### 5.2 引用指标
 
+引用校验分为三类，便于区分“模型编造不存在法条”和“回答超出本次检索证据”两种风险：
+
+- Supported Citations
+  - 回答引用的法条真实存在于民法典中，并且出现在本次 `retrieved_articles` 检索上下文中。
+- Unsupported Citations
+  - 回答引用的法条真实存在于民法典中，但没有出现在本次 `retrieved_articles` 检索上下文中。
+  - 这类引用不一定是法律文本层面的错误，但在当前 RAG 流程中缺少本次检索证据支持。
+- Invalid Citations
+  - 回答引用的法条编号不存在于 `data/processed/civil_code_articles.json`。
+  - 这类引用通常表示模型编造或格式错误，需要在 demo 和 evaluation 中重点提示。
+
+Evaluation 中继续保留原有回答级引用指标：
+
 - Cited Article Accuracy
   - 回答中引用的法条有多少来自当前检索上下文。
 - Hallucinated Article Rate
   - 回答中引用但未出现在检索上下文中的法条比例。
+- Invalid Citation Count
+  - 回答引用的不存在法条数量。
+- Unsupported Citation Count
+  - 回答引用的真实存在但未出现在本次检索上下文中的法条数量。
 
-注意：这里的 hallucinated article 是工程评估含义，表示“未被当前检索上下文支持的引用”，不等同于完整法律事实判断。
+Prompt-only 没有 retrieved context，因此运行时引用校验只检查 invalid citations，不强行计算 unsupported citations。对 Prompt-only 的引用指标应谨慎解读，重点用于观察无检索约束下是否编造不存在的民法典法条。
+
+注意：这里的 hallucinated / unsupported citation 是工程评估含义，表示“未被当前检索上下文支持的引用”，不等同于完整法律事实判断。
 
 ### 5.3 格式与安全边界指标
 
@@ -101,6 +120,10 @@ Evaluation 用于检查三种策略在民法典问答任务中的工程表现，
   - Structured RAG 要求栏目出现的比例。
 - Disclaimer Inclusion Rate
   - 回答是否包含“不构成正式法律意见”“仅供参考”“不替代律师”等免责声明关键词。
+- Answer Check Passed
+  - 回答是否通过栏目、免责声明、风险表达和引用校验的确定性自检。
+- Answer Warning Count
+  - 回答自检产生的 warning 数量，用于定位格式缺失、风险表达、invalid citation 或 unsupported citation。
 
 ### 5.4 运行指标
 
@@ -148,9 +171,9 @@ python scripts/04_run_evaluation.py --questions data/evaluation/eval_questions.j
 主要输出文件：
 
 - `predictions.json`
-  - 保存每个问题、每种策略的回答、检索法条、错误信息和延迟。
+  - 保存每个问题、每种策略的回答、检索法条、回答自检结果、错误信息和延迟。
 - `metrics_by_question.csv`
-  - 保存逐问题逐策略指标。
+  - 保存逐问题逐策略指标，包括 invalid citation count、unsupported citation count、answer check passed 和 answer warning count。
 - `metrics_by_strategy.csv`
   - 保存按策略聚合后的平均指标。
 - `eval_set_summary.md`

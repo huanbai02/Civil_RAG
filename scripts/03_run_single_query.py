@@ -66,6 +66,21 @@ def main() -> None:
     print("\n=== 回答 ===")
     print(answer.answer_text)
 
+    if answer.answer_check:
+        print("\n=== 引用校验 / 回答自检 ===")
+        citation_result = answer.answer_check.citation_verification
+        print(
+            "引用数量="
+            f"{citation_result.citation_count}，"
+            f"受支持={citation_result.supported_citation_count}，"
+            f"未检索支持={citation_result.unsupported_citation_count}，"
+            f"不存在={citation_result.invalid_citation_count}"
+        )
+        print(f"自检通过={answer.answer_check.passed}，warning 数量={answer.answer_check.warning_count}")
+        if answer.answer_check.warnings:
+            for warning in answer.answer_check.warnings:
+                print(f"- {warning}")
+
     if answer.retrieved_articles:
         print("\n=== 检索到的民法典条文 ===")
         for index, article in enumerate(answer.retrieved_articles, start=1):

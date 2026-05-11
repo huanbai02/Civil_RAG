@@ -81,7 +81,7 @@ def format_retrieved_articles_markdown(articles: Iterable[RetrievedArticle]) -> 
     return "\n\n---\n\n".join(blocks)
 
 
-def run_single_strategy(question: str, strategy_name: str, top_k: int) -> tuple[str, str, str]:
+def run_single_strategy(question: str, strategy_name: str, top_k: int) -> tuple[str, str, str, str]:
     """运行单个策略并返回回答、检索证据和状态信息。
 
     参数：
@@ -93,16 +93,17 @@ def run_single_strategy(question: str, strategy_name: str, top_k: int) -> tuple[
         回答 Markdown、检索法条 Markdown、模型与延迟摘要。
     """
     if not question.strip():
-        return "请输入问题。", "", ""
+        return "请输入问题。", "", "", ""
     try:
         answer = execute_strategy(question.strip(), strategy_name, int(top_k))
         return (
             answer.answer_text,
             format_retrieved_articles_markdown(answer.retrieved_articles),
+            format_answer_check_markdown(answer),
             format_latency_summary(answer),
         )
     except Exception as exc:
-        return f"运行失败：{exc}", "", "请检查 .env、向量库和模型服务配置。"
+        return f"运行失败：{exc}", "", "", "请检查 .env、向量库和模型服务配置。"
 
 
 def get_comparison_evidence_articles(answers: dict[str, StructuredAnswer]) -> list[RetrievedArticle]:
@@ -117,10 +118,10 @@ def get_comparison_evidence_articles(answers: dict[str, StructuredAnswer]) -> li
     return answers.get("basic_rag", empty_answer()).retrieved_articles
 
 
-def run_strategy_comparison(question: str, top_k: int) -> tuple[str, str, str, str]:
-    """运行三种策略，返回并排回答和一组共享检索证据。"""
+def run_strategy_comparison(question: str, top_k: int) -> tuple[str, str, str, str, str]:
+    """运行三种策略，返回并排回答、自检摘要和一组共享检索证据。"""
     if not question.strip():
-        return "请输入问题。", "请输入问题。", "请输入问题。", ""
+        return "请输入问题。", "请输入问题。", "请输入问题。", "", ""
 
     answers: dict[str, StructuredAnswer] = {}
     errors: dict[str, str] = {}
@@ -135,7 +136,8 @@ def run_strategy_comparison(question: str, top_k: int) -> tuple[str, str, str, s
     structured_rag_text = format_answer_or_error(answers, errors, "structured_rag")
     evidence_articles = get_comparison_evidence_articles(answers)
     evidence_markdown = format_retrieved_articles_markdown(evidence_articles)
-    return prompt_only_text, basic_rag_text, structured_rag_text, evidence_markdown
+    check_markdown = format_comparison_checks_markdown(answers, errors)
+    return prompt_only_text, basic_rag_text, structured_rag_text, check_markdown, evidence_markdown
 
 
 def execute_strategy(question: str, strategy_name: str, top_k: int) -> StructuredAnswer:
@@ -144,6 +146,42 @@ def execute_strategy(question: str, strategy_name: str, top_k: int) -> Structure
     strategy_retriever = None if strategy_name == "prompt_only" else retriever
     strategy = create_strategy(strategy_name, llm_client=llm_client, retriever=strategy_retriever)
     return strategy.run(question, top_k=top_k)
+
+
+def format_answer_check_markdown(answer: StructuredAnswer) -> str:
+    """将引用校验和回答自检结果格式化为 demo 展示文本。"""
+    if not answer.answer_check:
+        return "_当前回答没有自检结果。_"
+    check = answer.answer_check
+    citation = check.citation_verification
+    lines = [
+        f"**自检通过：** {'是' if check.passed else '否'}  ",
+        f"**引用数量：** {citation.citation_count}；"
+        f"受支持 {citation.supported_citation_count}；"
+        f"未检索支持 {citation.unsupported_citation_count}；"
+        f"不存在 {citation.invalid_citation_count}  ",
+    ]
+    if citation.prompt_only_mode:
+        lines.append("Prompt-only 没有检索上下文，因此只检查不存在的法条，不计算 unsupported citation。")
+    if check.warnings:
+        lines.append("\n**Warnings：**")
+        lines.extend(f"- {warning}" for warning in check.warnings)
+    else:
+        lines.append("未发现格式或引用 warning。")
+    return "\n".join(lines)
+
+
+def format_comparison_checks_markdown(answers: dict[str, StructuredAnswer], errors: dict[str, str]) -> str:
+    """格式化三策略对比页的自检摘要。"""
+    blocks = []
+    for strategy_name, label in STRATEGY_LABELS.items():
+        if strategy_name in errors:
+            blocks.append(f"### {label}\n运行失败：{errors[strategy_name]}")
+        elif strategy_name in answers:
+            blocks.append(f"### {label}\n{format_answer_check_markdown(answers[strategy_name])}")
+        else:
+            blocks.append(f"### {label}\n未运行。")
+    return "\n\n---\n\n".join(blocks)
 
 
 def format_latency_summary(answer: StructuredAnswer) -> str:
@@ -186,9 +224,10 @@ def build_demo() -> gr.Blocks:
             run_button = gr.Button("运行")
             answer = gr.Markdown(label="模型回答")
             retrieved_articles = gr.Markdown(label="检索到的民法典条文")
+            answer_check = gr.Markdown(label="引用校验 / 回答自检")
             status = gr.Textbox(label="模型与延迟", interactive=False)
             gr.Examples(examples=EXAMPLE_QUESTIONS, inputs=question)
-            run_button.click(run_single_strategy, inputs=[question, strategy, top_k], outputs=[answer, retrieved_articles, status])
+            run_button.click(run_single_strategy, inputs=[question, strategy, top_k], outputs=[answer, retrieved_articles, answer_check, status])
 
         with gr.Tab("三策略对比"):
             comparison_question = gr.Textbox(label="用户问题", value=EXAMPLE_QUESTIONS[0], lines=2)
@@ -198,13 +237,15 @@ def build_demo() -> gr.Blocks:
                 prompt_output = gr.Markdown(label="Prompt-only 基线")
                 basic_output = gr.Markdown(label="Basic RAG")
                 structured_output = gr.Markdown(label="Structured RAG")
+            gr.Markdown("### 引用校验 / 回答自检")
+            comparison_checks = gr.Markdown(label="三策略自检摘要")
             gr.Markdown("### 检索到的民法典条文（优先显示 Structured RAG；若无则显示 Basic RAG）")
             evidence_context = gr.Markdown(label="检索到的民法典条文")
             gr.Examples(examples=EXAMPLE_QUESTIONS, inputs=comparison_question)
             comparison_button.click(
                 run_strategy_comparison,
                 inputs=[comparison_question, comparison_top_k],
-                outputs=[prompt_output, basic_output, structured_output, evidence_context],
+                outputs=[prompt_output, basic_output, structured_output, comparison_checks, evidence_context],
             )
     return demo
 

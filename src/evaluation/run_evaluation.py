@@ -23,7 +23,10 @@ METRIC_COLUMNS = [
     "cited_article_accuracy",
     "hallucinated_article_rate",
     "format_completeness",
-    "disclaimer_inclusion",
+    "answer_check_passed",
+    "answer_warning_count",
+    "invalid_citation_count",
+    "unsupported_citation_count",
     "latency_ms",
 ]
 
@@ -113,6 +116,8 @@ def evaluate_one_question_strategy(question: EvaluationQuestion, strategy_name: 
         retrieval_metrics = compute_retrieval_metrics(retrieved_articles, question.gold_articles)
         answer_metrics = compute_answer_metrics(answer_text, retrieved_articles)
         latency_ms = getattr(answer, "latency_ms", None) or 0.0
+        answer_check = getattr(answer, "answer_check", None)
+        check_metrics = extract_answer_check_metrics(answer_check)
         prediction_record = {
             "question_id": question.question_id,
             "question": question.question,
@@ -127,6 +132,7 @@ def evaluate_one_question_strategy(question: EvaluationQuestion, strategy_name: 
             "strategy": strategy_name,
             **retrieval_metrics,
             **answer_metrics,
+            **check_metrics,
             "latency_ms": latency_ms,
             "error": "",
         }
@@ -147,6 +153,30 @@ def evaluate_one_question_strategy(question: EvaluationQuestion, strategy_name: 
             "error": str(exc),
         }
     return prediction_record, metric_row
+
+
+def extract_answer_check_metrics(answer_check: object | None) -> dict:
+    """从回答自检结果中提取 evaluation CSV 使用的稳定字段。"""
+    if answer_check is None:
+        return {
+            "answer_check_passed": 0.0,
+            "answer_warning_count": 0,
+            "invalid_citation_count": 0,
+            "unsupported_citation_count": 0,
+        }
+    if hasattr(answer_check, "model_dump"):
+        check_data = answer_check.model_dump(mode="json")
+    elif isinstance(answer_check, dict):
+        check_data = answer_check
+    else:
+        check_data = getattr(answer_check, "__dict__", {})
+    citation_data = check_data.get("citation_verification") or {}
+    return {
+        "answer_check_passed": 1.0 if check_data.get("passed") else 0.0,
+        "answer_warning_count": int(check_data.get("warning_count", 0) or 0),
+        "invalid_citation_count": int(citation_data.get("invalid_citation_count", 0) or 0),
+        "unsupported_citation_count": int(citation_data.get("unsupported_citation_count", 0) or 0),
+    }
 
 
 def aggregate_metrics_by_strategy(metric_rows: Sequence[dict]) -> list[dict]:

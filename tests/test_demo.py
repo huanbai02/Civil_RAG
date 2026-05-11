@@ -4,11 +4,12 @@ from app.demo import (
     EXAMPLE_QUESTIONS,
     STRATEGY_LABELS,
     build_demo,
+    format_answer_check_markdown,
     format_latency_summary,
     format_retrieved_articles_markdown,
     get_comparison_evidence_articles,
 )
-from src.schemas import RetrievedArticle, StructuredAnswer
+from src.schemas import AnswerCheckResult, CitationVerificationResult, RetrievedArticle, StructuredAnswer
 
 
 def test_format_retrieved_articles_markdown_includes_article_numbers():
@@ -50,6 +51,33 @@ def test_format_latency_summary_uses_chinese_labels():
     assert "latency=" not in summary
 
 
+def test_format_answer_check_markdown_includes_citation_and_warning_summary():
+    """自检展示区域应包含引用统计和 warning 摘要。"""
+    answer = StructuredAnswer(
+        question="口头约定的合同有效吗？",
+        strategy="structured_rag",
+        answer_text="回答",
+        answer_check=AnswerCheckResult(
+            passed=False,
+            warnings=["回答引用了存在但未出现在本次检索上下文中的法条：第五百零九条"],
+            warning_count=1,
+            has_disclaimer=True,
+            citation_verification=CitationVerificationResult(
+                cited_articles=["第五百零九条"],
+                unsupported_citations=["第五百零九条"],
+                citation_count=1,
+                unsupported_citation_count=1,
+            ),
+        ),
+    )
+
+    markdown = format_answer_check_markdown(answer)
+
+    assert "自检通过" in markdown
+    assert "未检索支持 1" in markdown
+    assert "第五百零九条" in markdown
+
+
 def test_build_demo_uses_chinese_tabs_and_labels_without_launching_server():
     """Demo 构建应可导入，且主要页面文案为中文。"""
     demo = build_demo()
@@ -61,6 +89,7 @@ def test_build_demo_uses_chinese_tabs_and_labels_without_launching_server():
     assert "单策略问答" in config_text
     assert "三策略对比" in config_text
     assert "检索到的民法典条文" in config_text
+    assert "引用校验 / 回答自检" in config_text
     assert "Single Strategy Demo" not in config_text
     assert "Strategy Comparison Demo" not in config_text
     assert "Retrieved Civil Code Articles" not in config_text

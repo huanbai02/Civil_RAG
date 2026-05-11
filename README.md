@@ -13,6 +13,7 @@
 - 三种策略对比：支持 Prompt-only、Basic RAG、Structured RAG，便于观察检索增强和结构化 prompt 对回答质量的影响。
 - 结构化输出：Structured RAG 固定输出“相关民法典条文、通俗解释、适用边界、免责声明”。
 - 可复现评估：提供 evaluation set、批量运行脚本和检索/引用/格式/免责声明等工程指标。
+- 运行时可信度检查：生成后执行引用校验和回答自检，区分不存在法条、未由本次检索支持的引用和受支持引用。
 - 可展示 demo：提供 Gradio 页面，支持单策略问答和多策略并排对比。
 - 清晰边界控制：明确限制系统范围，避免泛法律咨询、编造法条或给出确定性法律结论。
 
@@ -30,7 +31,8 @@
    - Basic RAG；
    - Structured RAG；
 7. 批量 evaluation 并输出结果文件；
-8. 启动 Gradio demo 展示检索证据和策略差异。
+8. 对生成回答执行引用校验和回答自检；
+9. 启动 Gradio demo 展示检索证据、策略差异和自检结果。
 
 系统不做：
 
@@ -83,7 +85,7 @@ CLI / Evaluation / Gradio Demo
 - `src/schemas.py`：定义法条、检索结果、回答、评估样本等数据结构；
 - `src/data/`：民法典数据加载与预处理；
 - `src/retrieval/`：embedding、FAISS 向量库和检索器；
-- `src/rag/`：prompt 模板和三种 RAG 策略编排；
+- `src/rag/`：prompt 模板、三种 RAG 策略编排、引用校验和回答自检；
 - `src/llm/`：统一 LLM HTTP client；
 - `src/evaluation/`：评估指标、批量运行和结果导出；
 - `app/demo.py`：Gradio demo。
@@ -208,6 +210,8 @@ Structured RAG：
 python scripts/03_run_single_query.py --question "口头约定的合同有效吗？" --strategy structured_rag --top-k 5
 ```
 
+单条问题脚本会在模型回答后输出“引用校验 / 回答自检”摘要，包括回答中引用法条总数、受本次检索支持的引用数量、未由本次检索支持的引用数量、不存在法条数量，以及格式和安全边界 warning。
+
 ## 12. Evaluation 运行
 
 项目提供两个 evaluation 文件：
@@ -259,6 +263,10 @@ python scripts/04_run_evaluation.py
 - Top-5 Article Recall
 - Cited Article Accuracy
 - Hallucinated Article Rate
+- Invalid Citation Count
+- Unsupported Citation Count
+- Answer Check Passed
+- Answer Warning Count
 - Format Completeness
 - Disclaimer Inclusion Rate
 - Average Latency
@@ -275,6 +283,7 @@ Demo 提供：
 - 三策略并排对比；
 - top-k 检索数量选择；
 - 检索法条展示；
+- 引用校验 / 回答自检展示；
 - 回答、模型名称和延迟信息展示；
 - 内置示例问题。
 
@@ -335,7 +344,7 @@ pytest tests -q
 - RAG prompt 与策略；
 - LLM client 请求与错误处理；
 - evaluation 指标和批量运行；
-- demo 构建与检索法条展示；
+- demo 构建、检索法条展示与自检结果展示；
 - README 关键命令和边界说明。
 
 ## 17. 推荐完整运行流程

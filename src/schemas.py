@@ -35,6 +35,33 @@ class AnswerSection(BaseModel):
     content: str
 
 
+class CitationVerificationResult(BaseModel):
+    """回答中民法典法条引用的确定性校验结果。"""
+
+    cited_articles: List[str] = Field(default_factory=list)
+    supported_citations: List[str] = Field(default_factory=list)
+    unsupported_citations: List[str] = Field(default_factory=list)
+    invalid_citations: List[str] = Field(default_factory=list)
+    citation_count: int = 0
+    supported_citation_count: int = 0
+    unsupported_citation_count: int = 0
+    invalid_citation_count: int = 0
+    prompt_only_mode: bool = False
+
+
+class AnswerCheckResult(BaseModel):
+    """回答格式、安全边界和引用自检结果。"""
+
+    passed: bool
+    warnings: List[str] = Field(default_factory=list)
+    warning_count: int = 0
+    missing_sections: List[str] = Field(default_factory=list)
+    has_disclaimer: bool = False
+    has_litigation_guarantee: bool = False
+    has_formal_legal_opinion: bool = False
+    citation_verification: CitationVerificationResult = Field(default_factory=CitationVerificationResult)
+
+
 class StructuredAnswer(BaseModel):
     question: str
     strategy: str
@@ -46,6 +73,7 @@ class StructuredAnswer(BaseModel):
     )
     model_name: Optional[str] = None
     latency_ms: Optional[float] = None
+    answer_check: Optional[AnswerCheckResult] = None
     metadata: Dict[str, Any] = Field(default_factory=dict)
 
 

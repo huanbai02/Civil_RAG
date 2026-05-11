@@ -10,8 +10,9 @@ from typing import Protocol
 
 from src.llm.llm_client import LLMClient, LLMMessage
 from src.retrieval.retriever import ArticleRetriever
-from src.schemas import RetrievedArticle, StructuredAnswer
+from src.schemas import AnswerCheckResult, RetrievedArticle, StructuredAnswer
 
+from .answer_checker import check_answer
 from .prompt_builder import (
     build_basic_rag_messages,
     build_prompt_only_messages,
@@ -81,14 +82,17 @@ class StructuredRAGStrategy:
 
 
 def build_answer(question: str, strategy_name: str, llm_response, retrieved_articles: list[RetrievedArticle]) -> StructuredAnswer:
-    """根据 LLM 响应和检索证据构造统一回答 schema。"""
+    """根据 LLM 响应、检索证据和自检结果构造统一回答 schema。"""
+    answer_text = llm_response.content
+    check_result = check_answer(answer_text, retrieved_articles, strategy_name)
     return StructuredAnswer(
         question=question,
         strategy=strategy_name,
-        answer_text=llm_response.content,
+        answer_text=answer_text,
         retrieved_articles=retrieved_articles,
         model_name=getattr(llm_response, "model_name", None),
         latency_ms=getattr(llm_response, "latency_ms", None),
+        answer_check=AnswerCheckResult.model_validate(check_result),
     )
 
 
