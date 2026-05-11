@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Mapping, Sequence
 
 from src.evaluation.metrics import average, compute_answer_metrics, compute_retrieval_metrics
+from src.evaluation.report_generator import aggregate_metrics_by_scenario, aggregate_metrics_by_strategy_and_scenario
 from src.schemas import EvaluationQuestion
 from src.utils.io import ensure_parent_dir, write_json
 
@@ -38,6 +39,8 @@ class EvaluationRunResult:
     predictions_path: Path
     metrics_by_question_path: Path
     metrics_by_strategy_path: Path
+    metrics_by_scenario_path: Path
+    metrics_by_strategy_and_scenario_path: Path
 
 
 def load_eval_questions(path: Path, limit: int | None = None) -> list[EvaluationQuestion]:
@@ -97,13 +100,19 @@ def run_evaluation(
     predictions_path = output_dir / "predictions.json"
     metrics_by_question_path = output_dir / "metrics_by_question.csv"
     metrics_by_strategy_path = output_dir / "metrics_by_strategy.csv"
+    metrics_by_scenario_path = output_dir / "metrics_by_scenario.csv"
+    metrics_by_strategy_and_scenario_path = output_dir / "metrics_by_strategy_and_scenario.csv"
     write_json(predictions_path, prediction_records)
     write_metric_rows(metrics_by_question_path, metric_rows)
     write_metric_rows(metrics_by_strategy_path, aggregate_metrics_by_strategy(metric_rows))
+    write_metric_rows(metrics_by_scenario_path, aggregate_metrics_by_scenario(metric_rows))
+    write_metric_rows(metrics_by_strategy_and_scenario_path, aggregate_metrics_by_strategy_and_scenario(metric_rows))
     return EvaluationRunResult(
         predictions_path=predictions_path,
         metrics_by_question_path=metrics_by_question_path,
         metrics_by_strategy_path=metrics_by_strategy_path,
+        metrics_by_scenario_path=metrics_by_scenario_path,
+        metrics_by_strategy_and_scenario_path=metrics_by_strategy_and_scenario_path,
     )
 
 

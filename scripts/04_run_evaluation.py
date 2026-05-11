@@ -62,6 +62,8 @@ def main() -> None:
     print(f"预测结果文件={result.predictions_path}")
     print(f"逐问题指标文件={result.metrics_by_question_path}")
     print(f"按策略汇总指标文件={result.metrics_by_strategy_path}")
+    print(f"按场景汇总指标文件={result.metrics_by_scenario_path}")
+    print(f"按策略和场景汇总指标文件={result.metrics_by_strategy_and_scenario_path}")
 
 
 if __name__ == "__main__":

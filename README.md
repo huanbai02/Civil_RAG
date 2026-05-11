@@ -12,7 +12,7 @@
 - 轻量检索架构：使用 SentenceTransformer 生成 embedding，并通过 FAISS 构建本地向量索引。
 - 三种策略对比：支持 Prompt-only、Basic RAG、Structured RAG，便于观察检索增强和结构化 prompt 对回答质量的影响。
 - 结构化输出：Structured RAG 固定输出“相关民法典条文、通俗解释、适用边界、免责声明”。
-- 可复现评估：提供 evaluation set、批量运行脚本和检索/引用/格式/免责声明等工程指标。
+- 可复现评估：提供 evaluation set、批量运行脚本、场景级聚合指标和中文 Markdown 报告生成。
 - 运行时可信度检查：生成后执行引用校验和回答自检，区分不存在法条、未由本次检索支持的引用和受支持引用。
 - 可展示 demo：提供 Gradio 页面，支持单策略问答和多策略并排对比。
 - 清晰边界控制：明确限制系统范围，避免泛法律咨询、编造法条或给出确定性法律结论。
@@ -87,7 +87,7 @@ CLI / Evaluation / Gradio Demo
 - `src/retrieval/`：embedding、FAISS 向量库和检索器；
 - `src/rag/`：prompt 模板、三种 RAG 策略编排、引用校验和回答自检；
 - `src/llm/`：统一 LLM HTTP client；
-- `src/evaluation/`：评估指标、批量运行和结果导出；
+- `src/evaluation/`：评估指标、批量运行、聚合统计和报告导出；
 - `app/demo.py`：Gradio demo。
 
 ## 5. 数据来源
@@ -254,6 +254,9 @@ python scripts/04_run_evaluation.py
 - `outputs/evaluation_results/predictions.json`
 - `outputs/evaluation_results/metrics_by_question.csv`
 - `outputs/evaluation_results/metrics_by_strategy.csv`
+- `outputs/evaluation_results/metrics_by_scenario.csv`
+- `outputs/evaluation_results/metrics_by_strategy_and_scenario.csv`
+- `outputs/evaluation_results/evaluation_report.md`，由 `scripts/05_generate_report.py` 基于已有 evaluation 输出生成
 - `outputs/evaluation_results/eval_set_summary.md`，由 `scripts/validate_eval_set.py` 生成
 
 已实现指标：
@@ -270,6 +273,14 @@ python scripts/04_run_evaluation.py
 - Format Completeness
 - Disclaimer Inclusion Rate
 - Average Latency
+
+生成中文 Markdown evaluation 报告：
+
+```bash
+python scripts/05_generate_report.py
+```
+
+报告生成脚本不调用模型，也不重新运行 evaluation；它只读取已有 `predictions.json`、`metrics_by_question.csv` 和 `metrics_by_strategy.csv`，并补充生成 scenario-level 与 strategy + scenario 聚合指标。
 
 ## 13. Demo 启动
 
@@ -356,6 +367,7 @@ python scripts/01_preprocess.py
 python scripts/02_build_vectorstore.py
 python scripts/03_run_single_query.py --question "口头约定的合同有效吗？" --strategy structured_rag --top-k 5
 python scripts/04_run_evaluation.py --questions data/evaluation/eval_questions.json --limit 10 --strategies prompt_only basic_rag structured_rag --top-k 5
+python scripts/05_generate_report.py
 python app/demo.py
 ```
 

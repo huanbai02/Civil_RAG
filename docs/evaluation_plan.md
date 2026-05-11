@@ -150,6 +150,19 @@ python scripts/04_run_evaluation.py --limit 1 --strategies structured_rag --top-
 python scripts/04_run_evaluation.py
 ```
 
+生成 Markdown 报告与补充聚合指标：
+
+```bash
+python scripts/05_generate_report.py
+```
+
+相关实现文件：
+
+- `src/evaluation/run_evaluation.py`
+- `src/evaluation/report_generator.py`
+- `scripts/04_run_evaluation.py`
+- `scripts/05_generate_report.py`
+
 指定完整验证集并限制样本数量：
 
 ```bash
@@ -176,6 +189,12 @@ python scripts/04_run_evaluation.py --questions data/evaluation/eval_questions.j
   - 保存逐问题逐策略指标，包括 invalid citation count、unsupported citation count、answer check passed 和 answer warning count。
 - `metrics_by_strategy.csv`
   - 保存按策略聚合后的平均指标。
+- `metrics_by_scenario.csv`
+  - 保存按 scenario 聚合后的场景级指标。
+- `metrics_by_strategy_and_scenario.csv`
+  - 保存按 strategy + scenario 聚合后的细分指标。
+- `evaluation_report.md`
+  - 由 `scripts/05_generate_report.py` 基于已有 evaluation 输出生成，包含总体对比、场景指标、引用异常案例、自检失败案例和工程结论。
 - `eval_set_summary.md`
   - 由 `scripts/validate_eval_set.py` 生成，用于检查 evaluation set 的法条覆盖和格式问题。
 

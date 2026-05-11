@@ -64,4 +64,6 @@ def test_run_evaluation_writes_predictions_and_metrics(tmp_path: Path):
 
     assert result.metrics_by_question_path.exists()
     assert result.metrics_by_strategy_path.exists()
+    assert result.metrics_by_scenario_path.exists()
+    assert result.metrics_by_strategy_and_scenario_path.exists()
     assert result.predictions_path.exists()
