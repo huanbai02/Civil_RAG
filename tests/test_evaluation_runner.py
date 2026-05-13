@@ -1,5 +1,7 @@
 """测试不依赖真实模型 API 调用的批量 evaluation runner 行为。"""
 from pathlib import Path
+import csv
+import json
 
 from src.evaluation.run_evaluation import run_evaluation
 from src.schemas import RetrievedArticle
@@ -36,6 +38,7 @@ class FakeStrategy:
                     "retrieved_articles": [article.model_dump(mode="json")],
                     "latency_ms": self.latency_ms,
                     "model_name": self.model_name,
+                    "metadata": getattr(self, "metadata", {}),
                 },
             },
         )()
@@ -67,3 +70,40 @@ def test_run_evaluation_writes_predictions_and_metrics(tmp_path: Path):
     assert result.metrics_by_scenario_path.exists()
     assert result.metrics_by_strategy_and_scenario_path.exists()
     assert result.predictions_path.exists()
+
+    predictions = json.loads(result.predictions_path.read_text(encoding="utf-8"))
+    with result.metrics_by_question_path.open("r", encoding="utf-8", newline="") as file:
+        metric_rows = list(csv.DictReader(file))
+
+    assert predictions[0]["retrieval_mode"] == "dense"
+    assert predictions[0]["answer"]["metadata"]["retrieval_mode"] == "dense"
+    assert metric_rows[0]["retrieval_mode"] == "dense"
+
+
+def test_run_evaluation_records_selected_retrieval_mode(tmp_path: Path):
+    """Runner 应把指定 retrieval_mode 写入 predictions 和逐问题指标，便于区分 dense/BM25/hybrid。"""
+    questions = [
+        {
+            "question_id": "q001",
+            "question": "口头约定的合同有效吗？",
+            "scenario": "合同",
+            "gold_articles": ["第四百六十九条"],
+            "difficulty": "easy",
+            "expected_behavior": "检索合同形式相关法条。",
+        }
+    ]
+
+    result = run_evaluation(
+        questions=questions,
+        strategies={"structured_rag": FakeStrategy("structured_rag")},
+        output_dir=tmp_path,
+        top_k=3,
+        retrieval_mode="hybrid",
+    )
+    predictions = json.loads(result.predictions_path.read_text(encoding="utf-8"))
+    with result.metrics_by_question_path.open("r", encoding="utf-8", newline="") as file:
+        metric_rows = list(csv.DictReader(file))
+
+    assert predictions[0]["retrieval_mode"] == "hybrid"
+    assert predictions[0]["answer"]["metadata"]["retrieval_mode"] == "hybrid"
+    assert metric_rows[0]["retrieval_mode"] == "hybrid"

@@ -12,9 +12,9 @@ Evaluation 用于检查三种策略在民法典问答任务中的工程表现，
 
 这些指标用于评估 RAG 工程链路和展示策略差异，不代表正式法律正确性判断。
 
-## 2. 对比策略
+## 2. 对比策略与检索模式
 
-当前 evaluation 对比三种策略：
+当前 evaluation 对比三种回答策略：
 
 1. Prompt-only Baseline
    - 不使用检索上下文；
@@ -25,6 +25,14 @@ Evaluation 用于检查三种策略在民法典问答任务中的工程表现，
 3. Structured RAG
    - 检索 top-k 法条后使用固定结构 prompt；
    - 用于评估结构化输出、边界提示和免责声明表现。
+
+RAG 策略可搭配三种检索模式：
+
+- `dense`：使用 embedding + FAISS 检索；
+- `bm25`：使用轻量词面 BM25 检索；
+- `hybrid`：分别获取 dense 与 BM25 候选，并通过 RRF 融合排序。
+
+Prompt-only 不使用检索器，但 evaluation 输出中仍保留 `retrieval_mode` 字段，便于同一批次结果的配置追踪。
 
 ## 3. Evaluation set
 
@@ -150,6 +158,14 @@ python scripts/04_run_evaluation.py --limit 1 --strategies structured_rag --top-
 python scripts/04_run_evaluation.py
 ```
 
+指定检索模式运行：
+
+```bash
+python scripts/04_run_evaluation.py --limit 3 --strategies structured_rag --retrieval-mode dense --top-k 5
+python scripts/04_run_evaluation.py --limit 3 --strategies structured_rag --retrieval-mode bm25 --top-k 5
+python scripts/04_run_evaluation.py --limit 3 --strategies structured_rag --retrieval-mode hybrid --top-k 5
+```
+
 生成 Markdown 报告与补充聚合指标：
 
 ```bash
@@ -184,9 +200,9 @@ python scripts/04_run_evaluation.py --questions data/evaluation/eval_questions.j
 主要输出文件：
 
 - `predictions.json`
-  - 保存每个问题、每种策略的回答、检索法条、回答自检结果、错误信息和延迟。
+  - 保存每个问题、每种策略的回答、检索模式、检索法条、回答自检结果、错误信息和延迟。
 - `metrics_by_question.csv`
-  - 保存逐问题逐策略指标，包括 invalid citation count、unsupported citation count、answer check passed 和 answer warning count。
+  - 保存逐问题逐策略指标，包括 retrieval_mode、invalid citation count、unsupported citation count、answer check passed 和 answer warning count。
 - `metrics_by_strategy.csv`
   - 保存按策略聚合后的平均指标。
 - `metrics_by_scenario.csv`

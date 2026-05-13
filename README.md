@@ -9,7 +9,7 @@
 ## 1. 项目亮点
 
 - 法条级知识库：将《中华人民共和国民法典》解析为稳定的 article-level 记录，保留编、章、节、条号和正文。
-- 轻量检索架构：使用 SentenceTransformer 生成 embedding，并通过 FAISS 构建本地向量索引。
+- 轻量检索架构：使用 SentenceTransformer 生成 embedding，并通过 FAISS 构建本地向量索引；同时支持 BM25 词面检索和 dense + BM25 hybrid 融合检索，便于对比不同召回方式。
 - 三种策略对比：支持 Prompt-only、Basic RAG、Structured RAG，便于观察检索增强和结构化 prompt 对回答质量的影响。
 - 结构化输出：Structured RAG 固定输出“相关民法典条文、通俗解释、适用边界、免责声明”。
 - 可复现评估：提供 evaluation set、批量运行脚本、场景级聚合指标和中文 Markdown 报告生成。
@@ -24,7 +24,7 @@
 1. 加载和解析民法典 DOCX 原始文件；
 2. 构建法条级 JSON / CSV 数据集；
 3. 构建 FAISS 向量库；
-4. 根据用户问题检索 top-k 相关法条；
+4. 根据用户问题检索 top-k 相关法条，检索模式支持 dense、BM25 和 hybrid；
 5. 使用可配置 LLM client 生成回答；
 6. 运行三种策略：
    - Prompt-only Baseline；
@@ -84,7 +84,7 @@ CLI / Evaluation / Gradio Demo
 - `src/config.py`：读取 YAML 配置和 `.env` 环境变量；
 - `src/schemas.py`：定义法条、检索结果、回答、评估样本等数据结构；
 - `src/data/`：民法典数据加载与预处理；
-- `src/retrieval/`：embedding、FAISS 向量库和检索器；
+- `src/retrieval/`：embedding、FAISS 向量库、BM25 检索、hybrid 融合和检索器；
 - `src/rag/`：prompt 模板、三种 RAG 策略编排、引用校验和回答自检；
 - `src/llm/`：统一 LLM HTTP client；
 - `src/evaluation/`：评估指标、批量运行、聚合统计和报告导出；
@@ -183,12 +183,19 @@ python scripts/02_build_vectorstore.py
 - `outputs/vectorstore/civil_code_articles.json`
 - `outputs/vectorstore/civil_code_metadata.json`
 
-默认 embedding 模型在 `configs/default.yaml` 中配置。当前默认值为：
+默认 embedding 模型和检索模式在 `configs/default.yaml` 中配置。当前默认值为：
 
 ```yaml
 retrieval:
+  mode: dense
   embedding_model_name: BAAI/bge-small-zh-v1.5
 ```
+
+`mode` 可设置为 `dense`、`bm25` 或 `hybrid`：
+
+- `dense`：使用 embedding + FAISS 检索，适合语义相近但词面不完全一致的问题；
+- `bm25`：使用轻量词面检索，不依赖额外分词库，适合作为可解释 lexical baseline；
+- `hybrid`：分别取 dense 和 BM25 候选，并通过 RRF 融合排序，用于提升召回鲁棒性。
 
 ## 11. 单条问题运行
 
@@ -210,6 +217,14 @@ Structured RAG：
 python scripts/03_run_single_query.py --question "口头约定的合同有效吗？" --strategy structured_rag --top-k 5
 ```
 
+指定检索模式：
+
+```bash
+python scripts/03_run_single_query.py --question "口头约定的合同有效吗？" --strategy structured_rag --retrieval-mode dense --top-k 5
+python scripts/03_run_single_query.py --question "口头约定的合同有效吗？" --strategy structured_rag --retrieval-mode bm25 --top-k 5
+python scripts/03_run_single_query.py --question "口头约定的合同有效吗？" --strategy structured_rag --retrieval-mode hybrid --top-k 5
+```
+
 单条问题脚本会在模型回答后输出“引用校验 / 回答自检”摘要，包括回答中引用法条总数、受本次检索支持的引用数量、未由本次检索支持的引用数量、不存在法条数量，以及格式和安全边界 warning。
 
 ## 12. Evaluation 运行
@@ -229,6 +244,12 @@ python scripts/validate_eval_set.py
 
 ```bash
 python scripts/04_run_evaluation.py --limit 1 --strategies structured_rag --top-k 3
+```
+
+指定检索模式进行小规模评估：
+
+```bash
+python scripts/04_run_evaluation.py --limit 3 --strategies structured_rag --retrieval-mode hybrid --top-k 5
 ```
 
 使用完整验证集进行小批量评估：
@@ -292,6 +313,7 @@ Demo 提供：
 
 - 单策略问答；
 - 三策略并排对比；
+- dense / BM25 / hybrid 检索模式选择；
 - top-k 检索数量选择；
 - 检索法条展示；
 - 引用校验 / 回答自检展示；
@@ -351,7 +373,7 @@ pytest tests -q
 
 - 配置加载；
 - 民法典预处理；
-- 检索与向量库；
+- 检索与向量库，包括 dense、BM25 和 hybrid 检索模式；
 - RAG prompt 与策略；
 - LLM client 请求与错误处理；
 - evaluation 指标和批量运行；

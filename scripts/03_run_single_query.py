@@ -22,6 +22,7 @@ from src.retrieval.retriever import load_default_retriever
 
 
 VALID_STRATEGIES = ["prompt_only", "basic_rag", "structured_rag"]
+VALID_RETRIEVAL_MODES = ["dense", "bm25", "hybrid"]
 
 
 def build_arg_parser() -> argparse.ArgumentParser:
@@ -36,6 +37,13 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="要运行的策略名称。",
     )
     parser.add_argument("--top-k", type=int, default=None, help="覆盖配置中的检索法条数量。")
+    parser.add_argument(
+        "--retrieval-mode",
+        type=str,
+        default=None,
+        choices=VALID_RETRIEVAL_MODES,
+        help="检索模式：dense、bm25 或 hybrid。不传时使用配置默认值。",
+    )
     parser.add_argument("--index", type=Path, default=None, help="可选的 FAISS index 路径。")
     parser.add_argument("--articles", type=Path, default=None, help="可选的向量库法条 JSON 路径。")
     parser.add_argument("--metadata", type=Path, default=None, help="可选的向量库元数据路径。")
@@ -47,6 +55,7 @@ def main() -> None:
     args = build_arg_parser().parse_args()
     settings = get_settings()
     top_k = args.top_k or settings.retrieval.top_k
+    retrieval_mode = args.retrieval_mode or settings.retrieval.mode
     llm_client = create_llm_client_from_settings()
 
     retriever = None
@@ -55,12 +64,15 @@ def main() -> None:
             index_path=args.index,
             articles_path=args.articles,
             metadata_path=args.metadata,
+            retrieval_mode=retrieval_mode,
         )
     strategy = create_strategy(args.strategy, llm_client=llm_client, retriever=retriever)
     answer = strategy.run(args.question, top_k=top_k)
+    answer.metadata["retrieval_mode"] = retrieval_mode
 
     print(f"问题={answer.question}")
     print(f"策略={answer.strategy}")
+    print(f"检索模式={retrieval_mode}")
     print(f"模型={answer.model_name}")
     print(f"延迟毫秒={answer.latency_ms:.2f}" if answer.latency_ms is not None else "延迟毫秒=")
     print("\n=== 回答 ===")
@@ -84,7 +96,7 @@ def main() -> None:
     if answer.retrieved_articles:
         print("\n=== 检索到的民法典条文 ===")
         for index, article in enumerate(answer.retrieved_articles, start=1):
-            print(f"[{index}] {article.article_number} 相关度分数={article.score:.4f} 编={article.book} 章={article.chapter}")
+            print(f"[{index}] {article.article_number} 相关度分数={article.score:.4f} 来源={article.metadata.get('retrieval_source', retrieval_mode)} 编={article.book} 章={article.chapter}")
             print(article.article_text[:240].replace("\n", " "))
             print("-" * 80)
 

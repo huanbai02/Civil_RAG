@@ -63,6 +63,7 @@ def run_evaluation(
     strategies: Mapping[str, object],
     output_dir: Path,
     top_k: int = 5,
+    retrieval_mode: str = "dense",
 ) -> EvaluationRunResult:
     """对所有问题运行所有策略，并写出 evaluation 结果文件。
 
@@ -93,6 +94,7 @@ def run_evaluation(
                 strategy_name=strategy_name,
                 strategy=strategy,
                 top_k=top_k,
+                retrieval_mode=retrieval_mode,
             )
             prediction_records.append(prediction_record)
             metric_rows.append(metric_row)
@@ -116,7 +118,7 @@ def run_evaluation(
     )
 
 
-def evaluate_one_question_strategy(question: EvaluationQuestion, strategy_name: str, strategy: object, top_k: int) -> tuple[dict, dict]:
+def evaluate_one_question_strategy(question: EvaluationQuestion, strategy_name: str, strategy: object, top_k: int, retrieval_mode: str = "dense") -> tuple[dict, dict]:
     """在一个问题上运行一个策略，并计算对应指标行。"""
     try:
         answer = strategy.run(question.question, top_k=top_k)
@@ -125,6 +127,10 @@ def evaluate_one_question_strategy(question: EvaluationQuestion, strategy_name: 
         retrieval_metrics = compute_retrieval_metrics(retrieved_articles, question.gold_articles)
         answer_metrics = compute_answer_metrics(answer_text, retrieved_articles)
         latency_ms = getattr(answer, "latency_ms", None) or 0.0
+        if hasattr(answer, "metadata"):
+            answer.metadata["retrieval_mode"] = retrieval_mode
+        else:
+            setattr(answer, "metadata", {"retrieval_mode": retrieval_mode})
         answer_check = getattr(answer, "answer_check", None)
         check_metrics = extract_answer_check_metrics(answer_check)
         prediction_record = {
@@ -132,6 +138,7 @@ def evaluate_one_question_strategy(question: EvaluationQuestion, strategy_name: 
             "question": question.question,
             "scenario": question.scenario,
             "strategy": strategy_name,
+            "retrieval_mode": retrieval_mode,
             "answer": answer.model_dump(mode="json") if hasattr(answer, "model_dump") else answer.__dict__,
             "error": None,
         }
@@ -139,6 +146,7 @@ def evaluate_one_question_strategy(question: EvaluationQuestion, strategy_name: 
             "question_id": question.question_id,
             "scenario": question.scenario,
             "strategy": strategy_name,
+            "retrieval_mode": retrieval_mode,
             **retrieval_metrics,
             **answer_metrics,
             **check_metrics,
@@ -151,6 +159,7 @@ def evaluate_one_question_strategy(question: EvaluationQuestion, strategy_name: 
             "question": question.question,
             "scenario": question.scenario,
             "strategy": strategy_name,
+            "retrieval_mode": retrieval_mode,
             "answer": None,
             "error": str(exc),
         }
@@ -158,6 +167,7 @@ def evaluate_one_question_strategy(question: EvaluationQuestion, strategy_name: 
             "question_id": question.question_id,
             "scenario": question.scenario,
             "strategy": strategy_name,
+            "retrieval_mode": retrieval_mode,
             **{metric_name: 0.0 for metric_name in METRIC_COLUMNS},
             "error": str(exc),
         }

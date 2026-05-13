@@ -22,10 +22,15 @@ preprocess:
   output_csv: data/processed/civil_code_articles.csv
 
 retrieval:
+  mode: dense
   top_k: 5
   vectorstore_type: faiss
   embedding_model_name: BAAI/bge-small-zh-v1.5
   normalize_embeddings: true
+  dense_candidate_k: 20
+  bm25_candidate_k: 20
+  fusion_method: rrf
+  rrf_k: 60
   score_threshold: null
 
 llm:

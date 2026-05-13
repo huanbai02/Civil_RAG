@@ -31,6 +31,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--output-dir", type=Path, default=None, help="评估结果输出目录。")
     parser.add_argument("--strategies", nargs="+", default=DEFAULT_STRATEGIES, help="需要评估的策略列表。")
     parser.add_argument("--limit", type=int, default=3, help="开发检查时限制问题数量。")
+    parser.add_argument("--retrieval-mode", choices=["dense", "bm25", "hybrid"], default=None, help="检索模式：dense、bm25 或 hybrid。")
     parser.add_argument("--top-k", type=int, default=None, help="检索法条数量。")
     return parser
 
@@ -42,12 +43,13 @@ def main() -> None:
     question_path = args.questions or settings.resolve_path("data/evaluation/eval_questions_sample.json")
     output_dir = args.output_dir or settings.resolve_path(settings.evaluation.output_dir)
     top_k = args.top_k or settings.retrieval.top_k
+    retrieval_mode = args.retrieval_mode or settings.retrieval.mode
 
     questions = load_eval_questions(question_path, limit=args.limit)
     llm_client = create_llm_client_from_settings()
     retriever = None
     if any(strategy_name != "prompt_only" for strategy_name in args.strategies):
-        retriever = load_default_retriever()
+        retriever = load_default_retriever(retrieval_mode=retrieval_mode)
     strategies = {
         strategy_name: create_strategy(strategy_name, llm_client=llm_client, retriever=retriever)
         for strategy_name in args.strategies
@@ -58,12 +60,14 @@ def main() -> None:
         strategies=strategies,
         output_dir=output_dir,
         top_k=top_k,
+        retrieval_mode=retrieval_mode,
     )
     print(f"预测结果文件={result.predictions_path}")
     print(f"逐问题指标文件={result.metrics_by_question_path}")
     print(f"按策略汇总指标文件={result.metrics_by_strategy_path}")
     print(f"按场景汇总指标文件={result.metrics_by_scenario_path}")
     print(f"按策略和场景汇总指标文件={result.metrics_by_strategy_and_scenario_path}")
+    print(f"检索模式={retrieval_mode}")
 
 
 if __name__ == "__main__":

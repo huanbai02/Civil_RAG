@@ -40,11 +40,13 @@ def test_format_latency_summary_uses_chinese_labels():
         answer_text="回答",
         model_name="demo-model",
         latency_ms=12.3,
+        metadata={"retrieval_mode": "hybrid"},
     )
 
     summary = format_latency_summary(answer)
 
     assert "策略=structured_rag" in summary
+    assert "检索模式=hybrid" in summary
     assert "模型=demo-model" in summary
     assert "延迟=12.30 ms" in summary
     assert "strategy=" not in summary
@@ -89,6 +91,8 @@ def test_build_demo_uses_chinese_tabs_and_labels_without_launching_server():
     assert "单策略问答" in config_text
     assert "三策略对比" in config_text
     assert "检索到的民法典条文" in config_text
+    assert "检索模式" in config_text
+    assert "hybrid" in config_text
     assert "引用校验 / 回答自检" in config_text
     assert "Single Strategy Demo" not in config_text
     assert "Strategy Comparison Demo" not in config_text

@@ -40,8 +40,8 @@ STRATEGY_LABELS = {
 }
 
 
-@lru_cache(maxsize=1)
-def get_demo_components() -> tuple[object, ArticleRetriever]:
+@lru_cache(maxsize=3)
+def get_demo_components(retrieval_mode: str = "dense") -> tuple[object, ArticleRetriever]:
     """为 demo 进程加载并缓存共享的 LLM client 和检索器。
 
     返回：
@@ -52,7 +52,7 @@ def get_demo_components() -> tuple[object, ArticleRetriever]:
         避免每次点击按钮都重复初始化。
     """
     llm_client = create_llm_client_from_settings()
-    retriever = load_default_retriever()
+    retriever = load_default_retriever(retrieval_mode=retrieval_mode)
     return llm_client, retriever
 
 
@@ -81,7 +81,7 @@ def format_retrieved_articles_markdown(articles: Iterable[RetrievedArticle]) -> 
     return "\n\n---\n\n".join(blocks)
 
 
-def run_single_strategy(question: str, strategy_name: str, top_k: int) -> tuple[str, str, str, str]:
+def run_single_strategy(question: str, strategy_name: str, top_k: int, retrieval_mode: str) -> tuple[str, str, str, str]:
     """运行单个策略并返回回答、检索证据和状态信息。
 
     参数：
@@ -95,7 +95,8 @@ def run_single_strategy(question: str, strategy_name: str, top_k: int) -> tuple[
     if not question.strip():
         return "请输入问题。", "", "", ""
     try:
-        answer = execute_strategy(question.strip(), strategy_name, int(top_k))
+        answer = execute_strategy(question.strip(), strategy_name, int(top_k), retrieval_mode)
+        answer.metadata["retrieval_mode"] = retrieval_mode
         return (
             answer.answer_text,
             format_retrieved_articles_markdown(answer.retrieved_articles),
@@ -118,7 +119,7 @@ def get_comparison_evidence_articles(answers: dict[str, StructuredAnswer]) -> li
     return answers.get("basic_rag", empty_answer()).retrieved_articles
 
 
-def run_strategy_comparison(question: str, top_k: int) -> tuple[str, str, str, str, str]:
+def run_strategy_comparison(question: str, top_k: int, retrieval_mode: str) -> tuple[str, str, str, str, str]:
     """运行三种策略，返回并排回答、自检摘要和一组共享检索证据。"""
     if not question.strip():
         return "请输入问题。", "请输入问题。", "请输入问题。", "", ""
@@ -127,7 +128,8 @@ def run_strategy_comparison(question: str, top_k: int) -> tuple[str, str, str, s
     errors: dict[str, str] = {}
     for strategy_name in ["prompt_only", "basic_rag", "structured_rag"]:
         try:
-            answers[strategy_name] = execute_strategy(question.strip(), strategy_name, int(top_k))
+            answers[strategy_name] = execute_strategy(question.strip(), strategy_name, int(top_k), retrieval_mode)
+            answers[strategy_name].metadata["retrieval_mode"] = retrieval_mode
         except Exception as exc:
             errors[strategy_name] = str(exc)
 
@@ -140,9 +142,9 @@ def run_strategy_comparison(question: str, top_k: int) -> tuple[str, str, str, s
     return prompt_only_text, basic_rag_text, structured_rag_text, check_markdown, evidence_markdown
 
 
-def execute_strategy(question: str, strategy_name: str, top_k: int) -> StructuredAnswer:
+def execute_strategy(question: str, strategy_name: str, top_k: int, retrieval_mode: str = "dense") -> StructuredAnswer:
     """使用缓存组件创建并运行一个 RAG 策略。"""
-    llm_client, retriever = get_demo_components()
+    llm_client, retriever = get_demo_components(retrieval_mode)
     strategy_retriever = None if strategy_name == "prompt_only" else retriever
     strategy = create_strategy(strategy_name, llm_client=llm_client, retriever=strategy_retriever)
     return strategy.run(question, top_k=top_k)
@@ -187,7 +189,10 @@ def format_comparison_checks_markdown(answers: dict[str, StructuredAnswer], erro
 def format_latency_summary(answer: StructuredAnswer) -> str:
     """为 demo 状态栏格式化策略、模型和延迟信息。"""
     latency = f"{answer.latency_ms:.2f} ms" if answer.latency_ms is not None else "未知"
-    return f"策略={answer.strategy} | 模型={answer.model_name or '未知'} | 延迟={latency}"
+    return (
+        f"策略={answer.strategy} | 检索模式={answer.metadata.get('retrieval_mode', 'dense')} | "
+        f"模型={answer.model_name or '未知'} | 延迟={latency}"
+    )
 
 
 def format_answer_or_error(answers: dict[str, StructuredAnswer], errors: dict[str, str], strategy_name: str) -> str:
@@ -220,6 +225,12 @@ def build_demo() -> gr.Blocks:
                 label="策略",
                 info="Prompt-only 不检索法条；Basic RAG 和 Structured RAG 会展示检索到的法条。",
             )
+            retrieval_mode = gr.Dropdown(
+                choices=["dense", "bm25", "hybrid"],
+                value=get_settings().retrieval.mode,
+                label="检索模式",
+                info="dense 使用 embedding + FAISS；bm25 使用词面匹配；hybrid 使用 RRF 融合两路候选。",
+            )
             top_k = gr.Slider(minimum=1, maximum=8, value=5, step=1, label="检索数量 top-k")
             run_button = gr.Button("运行")
             answer = gr.Markdown(label="模型回答")
@@ -227,10 +238,16 @@ def build_demo() -> gr.Blocks:
             answer_check = gr.Markdown(label="引用校验 / 回答自检")
             status = gr.Textbox(label="模型与延迟", interactive=False)
             gr.Examples(examples=EXAMPLE_QUESTIONS, inputs=question)
-            run_button.click(run_single_strategy, inputs=[question, strategy, top_k], outputs=[answer, retrieved_articles, answer_check, status])
+            run_button.click(run_single_strategy, inputs=[question, strategy, top_k, retrieval_mode], outputs=[answer, retrieved_articles, answer_check, status])
 
         with gr.Tab("三策略对比"):
             comparison_question = gr.Textbox(label="用户问题", value=EXAMPLE_QUESTIONS[0], lines=2)
+            comparison_retrieval_mode = gr.Dropdown(
+                choices=["dense", "bm25", "hybrid"],
+                value=get_settings().retrieval.mode,
+                label="检索模式",
+                info="对 Basic RAG 和 Structured RAG 生效；Prompt-only 不使用检索器。",
+            )
             comparison_top_k = gr.Slider(minimum=1, maximum=8, value=5, step=1, label="检索数量 top-k")
             comparison_button = gr.Button("运行三种策略对比")
             with gr.Row():
@@ -244,7 +261,7 @@ def build_demo() -> gr.Blocks:
             gr.Examples(examples=EXAMPLE_QUESTIONS, inputs=comparison_question)
             comparison_button.click(
                 run_strategy_comparison,
-                inputs=[comparison_question, comparison_top_k],
+                inputs=[comparison_question, comparison_top_k, comparison_retrieval_mode],
                 outputs=[prompt_output, basic_output, structured_output, comparison_checks, evidence_context],
             )
     return demo

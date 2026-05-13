@@ -5,24 +5,18 @@
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
 from pathlib import Path
-from typing import List, Optional
+from typing import Optional
 
 from src.config import get_settings
 from src.schemas import RetrievedArticle
 
+from .bm25_retriever import load_bm25_retriever
+from .base import RetrieverResult
 from .embedding_model import create_embedding_model
+from .hybrid_retriever import create_retriever_by_mode
 from .vectorstore import FaissVectorStore, FaissVectorStoreManager, VectorStoreConfig
 
-
-@dataclass
-class RetrieverResult:
-    """一次检索调用返回的结构化结果。"""
-
-    query: str
-    top_k: int
-    retrieved_articles: List[RetrievedArticle]
 
 
 class ArticleRetriever:
@@ -60,6 +54,8 @@ class ArticleRetriever:
 
         search_results = self.manager.search(self.store, query=normalized_query, top_k=top_k)
         retrieved_articles = [result.to_retrieved_article() for result in search_results]
+        for article in retrieved_articles:
+            article.metadata.setdefault("retrieval_source", "dense")
         return RetrieverResult(
             query=normalized_query,
             top_k=top_k,
@@ -71,7 +67,8 @@ def load_default_retriever(
     index_path: Optional[Path] = None,
     articles_path: Optional[Path] = None,
     metadata_path: Optional[Path] = None,
-) -> ArticleRetriever:
+    retrieval_mode: Optional[str] = None,
+):
     """从持久化文件加载项目默认检索器。
 
     参数：
@@ -103,4 +100,16 @@ def load_default_retriever(
         embedding_model=embedding_model,
     )
     store = manager.load()
-    return ArticleRetriever(store=store, manager=manager)
+    dense_retriever = ArticleRetriever(store=store, manager=manager)
+    mode = retrieval_mode or settings.retrieval.mode
+    if mode == "dense":
+        return dense_retriever
+    bm25_retriever = load_bm25_retriever(resolved_articles_path)
+    return create_retriever_by_mode(
+        mode,
+        dense_retriever=dense_retriever,
+        bm25_retriever=bm25_retriever,
+        dense_candidate_k=settings.retrieval.dense_candidate_k,
+        bm25_candidate_k=settings.retrieval.bm25_candidate_k,
+        rrf_k=settings.retrieval.rrf_k,
+    )

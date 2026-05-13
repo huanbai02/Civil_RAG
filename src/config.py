@@ -55,10 +55,15 @@ class PreprocessSettings(BaseModel):
 class RetrievalSettings(BaseModel):
     """法条检索使用的 embedding 和向量库配置。"""
 
+    mode: str = "dense"
     top_k: int = 5
     vectorstore_type: str = "faiss"
     embedding_model_name: str = "BAAI/bge-small-zh-v1.5"
     normalize_embeddings: bool = True
+    dense_candidate_k: int = 20
+    bm25_candidate_k: int = 20
+    fusion_method: str = "rrf"
+    rrf_k: int = 60
     score_threshold: Optional[float] = None
 
 
