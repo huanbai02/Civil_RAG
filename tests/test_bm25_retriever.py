@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from src.retrieval.bm25_retriever import BM25ArticleRetriever, tokenize_for_bm25
+from src.retrieval.retriever import load_default_retriever
 from src.schemas import CivilCodeArticle, RetrievedArticle
 
 
@@ -76,6 +77,41 @@ def test_bm25_retriever_deduplicates_duplicate_articles():
     article_numbers = [article.article_number for article in result.retrieved_articles]
 
     assert len(article_numbers) == len(set(article_numbers))
+
+
+def test_load_default_retriever_bm25_mode_skips_dense_dependencies(monkeypatch):
+    """显式选择 BM25 时不应初始化 embedding 模型或加载 FAISS index。"""
+    calls = {"embedding": 0, "faiss_manager": 0, "bm25": 0}
+
+    class FakeSettings:
+        class Paths:
+            vectorstore_dir = "outputs/vectorstore"
+
+        class Retrieval:
+            mode = "dense"
+            embedding_model_name = "fake-embedding"
+            normalize_embeddings = True
+            dense_candidate_k = 20
+            bm25_candidate_k = 20
+            rrf_k = 60
+
+        paths = Paths()
+        retrieval = Retrieval()
+
+        def resolve_path(self, relative_path: str):
+            return relative_path
+
+    def fake_bm25_loader(articles_path):
+        calls["bm25"] += 1
+        return "bm25-retriever"
+
+    monkeypatch.setattr("src.retrieval.retriever.get_settings", lambda: FakeSettings())
+    monkeypatch.setattr("src.retrieval.retriever.load_bm25_retriever", fake_bm25_loader)
+
+    retriever = load_default_retriever(retrieval_mode="bm25")
+
+    assert retriever == "bm25-retriever"
+    assert calls == {"embedding": 0, "faiss_manager": 0, "bm25": 1}
 
 
 def test_tokenize_for_bm25_contains_chinese_ngrams_and_ascii_terms():

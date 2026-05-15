@@ -6,16 +6,20 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 
 from src.config import get_settings
 from src.schemas import RetrievedArticle
 
 from .bm25_retriever import load_bm25_retriever
 from .base import RetrieverResult
-from .embedding_model import create_embedding_model
 from .hybrid_retriever import create_retriever_by_mode
-from .vectorstore import FaissVectorStore, FaissVectorStoreManager, VectorStoreConfig
+
+if TYPE_CHECKING:
+    from .vectorstore import FaissVectorStore, FaissVectorStoreManager
+
+from .embedding_model import create_embedding_model
+from .vectorstore import FaissVectorStoreManager, VectorStoreConfig
 
 
 
@@ -84,7 +88,11 @@ def load_default_retriever(
         会带来返回无依据引用的风险。
     """
     settings = get_settings()
+    mode = (retrieval_mode or settings.retrieval.mode).strip().lower()
     resolved_articles_path = articles_path or settings.resolve_path(f"{settings.paths.vectorstore_dir}/civil_code_articles.json")
+    if mode == "bm25":
+        return load_bm25_retriever(resolved_articles_path)
+
     resolved_index_path = index_path or settings.resolve_path(f"{settings.paths.vectorstore_dir}/civil_code.faiss")
     resolved_metadata_path = metadata_path or settings.resolve_path(f"{settings.paths.vectorstore_dir}/civil_code_metadata.json")
     embedding_model = create_embedding_model(
@@ -101,7 +109,6 @@ def load_default_retriever(
     )
     store = manager.load()
     dense_retriever = ArticleRetriever(store=store, manager=manager)
-    mode = retrieval_mode or settings.retrieval.mode
     if mode == "dense":
         return dense_retriever
     bm25_retriever = load_bm25_retriever(resolved_articles_path)
